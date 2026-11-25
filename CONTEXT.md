@@ -1,0 +1,2 @@
+# Bestowed handoff
+Roblox action game using Roblox Studio, Rojo, MCP and coding agents. Planned parry/block/dodge system, sword/greatsword/dagger, magic blessings, character selection, spawn island, NPC weapon choice, multiple islands and improved animations potentially with Blender. Prototype and test-game v01–v04 archives are historical snapshots, not necessarily latest live code. Inspect current repository before changes; preserve working mechanics. CombatShared Lua and weapon assets included where available.

@@ -1,0 +1,6 @@
+# Raw originals (zips, PDFs, duplicates) stay local; extracted copies live in snapshots/
+Original files/
+# Rojo / Studio build output
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json

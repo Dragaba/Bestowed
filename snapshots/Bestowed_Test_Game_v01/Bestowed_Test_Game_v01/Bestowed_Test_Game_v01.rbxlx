@@ -1,0 +1,416 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX1">
+    <Properties><string name="Name">Workspace</string></Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX2">
+    <Properties><string name="Name">ReplicatedStorage</string></Properties>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX3">
+    <Properties><string name="Name">ServerScriptService</string></Properties>
+    <Item class="Script" referent="RBX4">
+      <Properties>
+        <bool name="Disabled">false</bool>
+        <string name="Name">BestowedServer</string>
+        <ProtectedString name="Source"><![CDATA[-- Bestowed test prototype - server
+-- Unified inventory slots 1-10: weapons and blessings occupy the same hotbar.
+-- Fire/Water/Wind use the exact same blessing mechanics; only element/VFX data differs.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+
+local remotes = ReplicatedStorage:FindFirstChild("BestowedRemotes") or Instance.new("Folder")
+remotes.Name = "BestowedRemotes"
+remotes.Parent = ReplicatedStorage
+
+local function remote(className, name)
+    local x = remotes:FindFirstChild(name)
+    if x then return x end
+    x = Instance.new(className)
+    x.Name = name
+    x.Parent = remotes
+    return x
+end
+
+local UseSlot = remote("RemoteEvent", "UseSlot")
+local CombatInput = remote("RemoteEvent", "CombatInput")
+local FX = remote("RemoteEvent", "FX")
+local GetInventory = remote("RemoteFunction", "GetInventory")
+
+local INVENTORY = {
+    [1] = {Id="Sword", Name="Sword", Type="Weapon", Damage=20, Cooldown=.48, Range=7},
+    [2] = {Id="Fire", Name="Fire", Type="Blessing", Element="Fire", Damage=18, Cooldown=1.4, Range=60},
+    [3] = {Id="Water", Name="Water", Type="Blessing", Element="Water", Damage=18, Cooldown=1.4, Range=60},
+    [4] = {Id="Wind", Name="Wind", Type="Blessing", Element="Wind", Damage=18, Cooldown=1.4, Range=60},
+}
+
+local COLORS = {
+    Fire = Color3.fromRGB(255,100,35),
+    Water = Color3.fromRGB(45,150,255),
+    Wind = Color3.fromRGB(175,255,215),
+}
+
+local state = {}
+local cooldown = {}
+
+local function getChar(player)
+    local c = player.Character
+    if not c then return end
+    local h = c:FindFirstChildOfClass("Humanoid")
+    local r = c:FindFirstChild("HumanoidRootPart")
+    local head = c:FindFirstChild("Head")
+    if not h or h.Health <= 0 or not r or not head then return end
+    return c,h,r,head
+end
+
+local function ready(player, key, cd)
+    cooldown[player] = cooldown[player] or {}
+    local t = os.clock()
+    if (cooldown[player][key] or 0) > t then return false end
+    cooldown[player][key] = t + cd
+    return true
+end
+
+local function targetHumanoid(inst)
+    if not inst then return end
+    local m = inst:FindFirstAncestorOfClass("Model")
+    if not m then return end
+    return m:FindFirstChildOfClass("Humanoid"), m
+end
+
+local function canDamage(attacker, hum)
+    if not hum or hum.Health <= 0 then return false end
+    local model = hum.Parent
+    if attacker.Character == model then return false end
+    return true
+end
+
+local function sword(player, item)
+    local c,_,r = getChar(player)
+    if not c or not ready(player,item.Id,item.Cooldown) then return end
+    local params = OverlapParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {c}
+    local cf = r.CFrame * CFrame.new(0,0,-3.5)
+    local parts = workspace:GetPartBoundsInBox(cf, Vector3.new(7,6,item.Range), params)
+    local seen = {}
+    for _,p in ipairs(parts) do
+        local hum = targetHumanoid(p)
+        if hum and not seen[hum] and canDamage(player,hum) then
+            seen[hum] = true
+            hum:TakeDamage(item.Damage)
+        end
+    end
+    FX:FireAllClients("Swing", r.Position, r.CFrame.LookVector)
+end
+
+local function blessing(player,item,aim)
+    local c,_,r,head = getChar(player)
+    if not c or typeof(aim) ~= "Vector3" or aim.Magnitude < .2 then return end
+    if not ready(player,item.Id,item.Cooldown) then return end
+    aim = aim.Unit
+    if aim:Dot(r.CFrame.LookVector) < -.7 then return end
+    local origin = head.Position + aim*1.6
+    local rp = RaycastParams.new()
+    rp.FilterType = Enum.RaycastFilterType.Exclude
+    rp.FilterDescendantsInstances = {c}
+    local hit = workspace:Raycast(origin, aim*item.Range, rp)
+    local endpoint = origin + aim*item.Range
+    if hit then
+        endpoint = hit.Position
+        local hum = targetHumanoid(hit.Instance)
+        if hum and canDamage(player,hum) then hum:TakeDamage(item.Damage) end
+    end
+    FX:FireAllClients("Blessing", item.Element, origin, endpoint, COLORS[item.Element])
+end
+
+UseSlot.OnServerEvent:Connect(function(player,slot,aim)
+    if typeof(slot) ~= "number" then return end
+    slot = math.floor(slot)
+    if slot < 1 or slot > 10 then return end
+    local item = INVENTORY[slot]
+    if not item then return end
+    if item.Type == "Weapon" then sword(player,item) else blessing(player,item,aim) end
+end)
+
+GetInventory.OnServerInvoke = function()
+    local t = {}
+    for i=1,10 do
+        local x = INVENTORY[i]
+        t[i] = x and {Name=x.Name, Type=x.Type, Element=x.Element} or {Name=""}
+    end
+    return t
+end
+
+CombatInput.OnServerEvent:Connect(function(player,action)
+    local c,h,r = getChar(player)
+    if not c then return end
+    state[player] = state[player] or {Blocking=false,ParryUntil=0}
+    local s = state[player]
+    if action == "BlockStart" then
+        s.Blocking = true
+        s.ParryUntil = os.clock()+.22
+        c:SetAttribute("Blocking",true)
+    elseif action == "BlockEnd" then
+        s.Blocking = false
+        c:SetAttribute("Blocking",false)
+    elseif action == "Dodge" then
+        if ready(player,"Dodge",1.0) then
+            r.AssemblyLinearVelocity = r.CFrame.LookVector*48 + Vector3.new(0,r.AssemblyLinearVelocity.Y,0)
+            c:SetAttribute("DodgingUntil",os.clock()+.22)
+            FX:FireAllClients("Dodge",r.Position)
+        end
+    end
+end)
+
+local function part(parent,name,size,cf,color,material)
+    local p=Instance.new("Part")
+    p.Name=name
+    p.Size=size
+    p.CFrame=cf
+    p.Anchored=true
+    p.Color=color
+    p.Material=material or Enum.Material.SmoothPlastic
+    p.Parent=parent
+    return p
+end
+
+local function makeDummy(pos,index)
+    local m=Instance.new("Model")
+    m.Name="Training Dummy "..index
+    m.Parent=workspace
+    local root=part(m,"HumanoidRootPart",Vector3.new(2,2,1),CFrame.new(pos),Color3.fromRGB(80,80,80))
+    root.Transparency=1
+    local torso=part(m,"Torso",Vector3.new(2,2,1),CFrame.new(pos+Vector3.new(0,1,0)),Color3.fromRGB(90,90,100))
+    local head=part(m,"Head",Vector3.new(2,1,1),CFrame.new(pos+Vector3.new(0,2.5,0)),Color3.fromRGB(170,145,120))
+    local hum=Instance.new("Humanoid")
+    hum.MaxHealth=150
+    hum.Health=150
+    hum.Parent=m
+    m.PrimaryPart=root
+    hum.Died:Connect(function()
+        task.delay(3,function()
+            if m.Parent then m:Destroy() end
+            makeDummy(pos,index)
+        end)
+    end)
+    task.spawn(function()
+        while m.Parent and hum.Health>0 do
+            task.wait(1.8)
+            local nearest,dist
+            for _,plr in ipairs(Players:GetPlayers()) do
+                local c,ph,pr = getChar(plr)
+                if c then
+                    local d=(pr.Position-root.Position).Magnitude
+                    if d<9 and (not dist or d<dist) then nearest,dist=plr,d end
+                end
+            end
+            if nearest then
+                local c,ph = getChar(nearest)
+                if c and ph then
+                    local dodging=(c:GetAttribute("DodgingUntil") or 0)>os.clock()
+                    local s=state[nearest]
+                    if dodging then
+                        FX:FireAllClients("Evade",root.Position)
+                    elseif s and s.Blocking and s.ParryUntil>os.clock() then
+                        FX:FireAllClients("Parry",root.Position)
+                        task.wait(.8)
+                    elseif s and s.Blocking then
+                        ph:TakeDamage(3)
+                        FX:FireAllClients("Block",root.Position)
+                    else
+                        ph:TakeDamage(10)
+                        FX:FireAllClients("Hit",root.Position)
+                    end
+                end
+            end
+        end
+    end)
+end
+
+local function buildArena()
+    if workspace:FindFirstChild("BestowedTestArena") then return end
+    local arena=Instance.new("Folder")
+    arena.Name="BestowedTestArena"
+    arena.Parent=workspace
+    part(arena,"Floor",Vector3.new(120,2,120),CFrame.new(0,-1,0),Color3.fromRGB(47,50,56),Enum.Material.Slate)
+    part(arena,"North",Vector3.new(120,16,2),CFrame.new(0,7,-60),Color3.fromRGB(28,30,35),Enum.Material.Slate)
+    part(arena,"South",Vector3.new(120,16,2),CFrame.new(0,7,60),Color3.fromRGB(28,30,35),Enum.Material.Slate)
+    part(arena,"East",Vector3.new(2,16,120),CFrame.new(60,7,0),Color3.fromRGB(28,30,35),Enum.Material.Slate)
+    part(arena,"West",Vector3.new(2,16,120),CFrame.new(-60,7,0),Color3.fromRGB(28,30,35),Enum.Material.Slate)
+    local spawn=Instance.new("SpawnLocation")
+    spawn.Name="TestSpawn"
+    spawn.Size=Vector3.new(8,1,8)
+    spawn.CFrame=CFrame.new(0,.5,35)
+    spawn.Anchored=true
+    spawn.Neutral=true
+    spawn.Color=Color3.fromRGB(90,130,95)
+    spawn.Parent=arena
+    for i,x in ipairs({-16,0,16}) do makeDummy(Vector3.new(x,2,-12),i) end
+end
+
+buildArena()
+
+Players.PlayerAdded:Connect(function(p)
+    state[p]={Blocking=false,ParryUntil=0}
+end)
+Players.PlayerRemoving:Connect(function(p)
+    state[p]=nil
+    cooldown[p]=nil
+end)
+for _,p in ipairs(Players:GetPlayers()) do state[p]={Blocking=false,ParryUntil=0} end
+]]></ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX5">
+    <Properties><string name="Name">StarterPlayer</string></Properties>
+    <Item class="StarterPlayerScripts" referent="RBX6">
+      <Properties><string name="Name">StarterPlayerScripts</string></Properties>
+      <Item class="LocalScript" referent="RBX7">
+        <Properties>
+          <bool name="Disabled">false</bool>
+          <string name="Name">BestowedClient</string>
+          <ProtectedString name="Source"><![CDATA[-- Bestowed test prototype - client
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local UIS=game:GetService("UserInputService")
+local Debris=game:GetService("Debris")
+
+local player=Players.LocalPlayer
+local mouse=player:GetMouse()
+local remotes=ReplicatedStorage:WaitForChild("BestowedRemotes")
+local UseSlot=remotes:WaitForChild("UseSlot")
+local CombatInput=remotes:WaitForChild("CombatInput")
+local FX=remotes:WaitForChild("FX")
+local GetInventory=remotes:WaitForChild("GetInventory")
+local inv=GetInventory:InvokeServer()
+local selected=1
+local buttons={}
+
+local COLORS={Fire=Color3.fromRGB(255,100,35),Water=Color3.fromRGB(45,150,255),Wind=Color3.fromRGB(175,255,215)}
+local keys={
+    [Enum.KeyCode.One]=1,[Enum.KeyCode.Two]=2,[Enum.KeyCode.Three]=3,[Enum.KeyCode.Four]=4,[Enum.KeyCode.Five]=5,
+    [Enum.KeyCode.Six]=6,[Enum.KeyCode.Seven]=7,[Enum.KeyCode.Eight]=8,[Enum.KeyCode.Nine]=9,[Enum.KeyCode.Zero]=10,
+}
+
+local gui=Instance.new("ScreenGui")
+gui.Name="BestowedUI"
+gui.ResetOnSpawn=false
+gui.Parent=player:WaitForChild("PlayerGui")
+
+local bar=Instance.new("Frame")
+bar.AnchorPoint=Vector2.new(.5,1)
+bar.Position=UDim2.fromScale(.5,.985)
+bar.Size=UDim2.new(.92,0,0,64)
+bar.BackgroundTransparency=1
+bar.Parent=gui
+local list=Instance.new("UIListLayout")
+list.FillDirection=Enum.FillDirection.Horizontal
+list.HorizontalAlignment=Enum.HorizontalAlignment.Center
+list.VerticalAlignment=Enum.VerticalAlignment.Center
+list.Padding=UDim.new(0,4)
+list.Parent=bar
+
+local function refresh()
+    for i,b in pairs(buttons) do
+        b.BorderSizePixel=(i==selected) and 3 or 1
+        b.BackgroundTransparency=(i==selected) and .05 or .22
+    end
+end
+
+for i=1,10 do
+    local data=inv[i]
+    local b=Instance.new("TextButton")
+    b.Size=UDim2.new(.095,-4,0,58)
+    b.BackgroundColor3=Color3.fromRGB(27,28,33)
+    if data and data.Element and COLORS[data.Element] then b.BackgroundColor3=COLORS[data.Element]:Lerp(Color3.new(),.68) end
+    b.TextColor3=Color3.new(1,1,1)
+    b.TextSize=12
+    b.TextWrapped=true
+    b.Font=Enum.Font.GothamMedium
+    b.Text=(i==10 and "0" or tostring(i)).."\n"..((data and data.Name) or "")
+    b.Parent=bar
+    buttons[i]=b
+    b.Activated:Connect(function() selected=i refresh() end)
+end
+refresh()
+
+local function roundButton(name,text,pos)
+    local b=Instance.new("TextButton")
+    b.Name=name
+    b.AnchorPoint=Vector2.new(1,1)
+    b.Position=pos
+    b.Size=UDim2.fromOffset(74,74)
+    b.BackgroundColor3=Color3.fromRGB(35,37,44)
+    b.BackgroundTransparency=.12
+    b.Text=text
+    b.TextColor3=Color3.new(1,1,1)
+    b.Font=Enum.Font.GothamBold
+    b.TextSize=15
+    b.Parent=gui
+    local c=Instance.new("UICorner") c.CornerRadius=UDim.new(1,0) c.Parent=b
+    return b
+end
+local attack=roundButton("Attack","USE",UDim2.new(.98,0,.80,0))
+local block=roundButton("Block","BLOCK",UDim2.new(.88,0,.88,0))
+local dodge=roundButton("Dodge","DODGE",UDim2.new(.98,0,.91,0))
+if not UIS.TouchEnabled then attack.Visible=false block.Visible=false dodge.Visible=false end
+
+local function aim()
+    local c=player.Character
+    local h=c and c:FindFirstChild("Head")
+    if not h then return workspace.CurrentCamera.CFrame.LookVector end
+    local target
+    if UIS.TouchEnabled then
+        target=h.Position+workspace.CurrentCamera.CFrame.LookVector*100
+    else
+        target=mouse.Hit.Position
+    end
+    local d=target-h.Position
+    return d.Magnitude>.1 and d.Unit or workspace.CurrentCamera.CFrame.LookVector
+end
+local function use() UseSlot:FireServer(selected,aim()) end
+attack.Activated:Connect(use)
+dodge.Activated:Connect(function() CombatInput:FireServer("Dodge") end)
+block.MouseButton1Down:Connect(function() CombatInput:FireServer("BlockStart") end)
+block.MouseButton1Up:Connect(function() CombatInput:FireServer("BlockEnd") end)
+
+UIS.InputBegan:Connect(function(input,gp)
+    if gp then return end
+    if keys[input.KeyCode] then selected=keys[input.KeyCode] refresh() return end
+    if input.UserInputType==Enum.UserInputType.MouseButton1 then use()
+    elseif input.KeyCode==Enum.KeyCode.F then CombatInput:FireServer("BlockStart")
+    elseif input.KeyCode==Enum.KeyCode.Q then CombatInput:FireServer("Dodge") end
+end)
+UIS.InputEnded:Connect(function(input,gp)
+    if input.KeyCode==Enum.KeyCode.F then CombatInput:FireServer("BlockEnd") end
+end)
+
+local function neonBall(pos,color,size,time)
+    local p=Instance.new("Part")
+    p.Shape=Enum.PartType.Ball p.Size=Vector3.new(size,size,size) p.Position=pos p.Anchored=true p.CanCollide=false p.CanQuery=false p.CanTouch=false
+    p.Material=Enum.Material.Neon p.Color=color p.Parent=workspace Debris:AddItem(p,time)
+end
+local function beam(a,b,color)
+    local d=(b-a).Magnitude
+    if d<.1 then return end
+    local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.CanQuery=false p.CanTouch=false p.Material=Enum.Material.Neon p.Color=color
+    p.Size=Vector3.new(.55,.55,d) p.CFrame=CFrame.lookAt(a:Lerp(b,.5),b) p.Parent=workspace Debris:AddItem(p,.13)
+    neonBall(b,color,1.4,.18)
+end
+FX.OnClientEvent:Connect(function(kind,a,b,c,d)
+    if kind=="Blessing" then beam(b,c,d or COLORS[a] or Color3.new(1,1,1))
+    elseif kind=="Parry" then neonBall(a,Color3.fromRGB(255,240,140),2.2,.18)
+    elseif kind=="Block" then neonBall(a,Color3.fromRGB(140,180,255),1.3,.12)
+    elseif kind=="Hit" then neonBall(a,Color3.fromRGB(255,90,90),1.1,.12)
+    elseif kind=="Evade" or kind=="Dodge" then neonBall(a,Color3.fromRGB(220,220,220),1,.1) end
+end)
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
