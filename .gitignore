@@ -1,9 +1,9 @@
-# Raw originals (zips, PDFs, duplicates) stay local; extracted copies live in snapshots/
+# Handwritten design notes and other raw originals stay local
 Original files/
-# Rojo / Studio build output
+
+# Rojo / Studio build output (regenerate with `rojo build -o BestowedCombatTest.rbxlx`)
+*.rbxl
+*.rbxlx
 *.rbxl.lock
 *.rbxlx.lock
 sourcemap.json
-
-# Place file built from game/ with `rojo build` (regenerate anytime)
-/game/Bestowed.rbxlx

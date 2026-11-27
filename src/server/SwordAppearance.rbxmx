@@ -1,0 +1,13 @@
+<roblox version="4">
+	<!-- Shared PBR look for all ten swords (base color + metalness + roughness atlas).
+	     Scripts can't fill SurfaceAppearance maps at runtime, so WeaponService clones this.
+	     Keep these ids in sync with WeaponData.SharedTextures. -->
+	<Item class="SurfaceAppearance" referent="RBX0">
+		<Properties>
+			<string name="Name">SwordAppearance</string>
+			<Content name="ColorMap"><url>rbxassetid://125801126044394</url></Content>
+			<Content name="MetalnessMap"><url>rbxassetid://81097737943231</url></Content>
+			<Content name="RoughnessMap"><url>rbxassetid://72833707158307</url></Content>
+		</Properties>
+	</Item>
+</roblox>
