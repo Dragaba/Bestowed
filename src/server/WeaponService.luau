@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponData = require(Shared.WeaponData)
 local Loadouts = require(Shared.Loadouts)
+local Rig = require(Shared.Rig)
 
 local WeaponService = {}
 
@@ -130,9 +131,32 @@ function WeaponService.CreateTool(id: string): Tool?
 
 	local handle = getHandle(id, weapon)
 	handle.Parent = tool
-	-- Blade along the grip's up axis: points forward from the fist, like a classic sword.
-	tool.Grip = CFrame.new(0, handle:GetAttribute("GripY") :: number, 0)
+	-- Grip center inside the R6 fist; with the arm hanging the blade points forward, edges up/down
+	-- (see Rig.HandGrip). Clips can angle it further through the RightGrip "wrist".
+	tool.Grip = Rig.ToolGrip(handle:GetAttribute("GripY") :: number)
 	return tool
+end
+
+-- A purely visual copy of a weapon's handle (holsters, giver displays): no attachments,
+-- no collisions, no queries, massless. Returns the part and its grip-center Y offset.
+function WeaponService.CosmeticHandle(id: string): (BasePart?, number)
+	local weapon = WeaponData.Get(id)
+	if not weapon or weapon.Unarmed then
+		return nil, 0
+	end
+	local handle = getHandle(id, weapon)
+	for _, child in handle:GetChildren() do
+		if child:IsA("Attachment") then
+			child:Destroy()
+		end
+	end
+	handle.Name = "Cosmetic_" .. id
+	handle.CanCollide = false
+	handle.CanQuery = false
+	handle.CanTouch = false
+	handle.Massless = true
+	handle.CastShadow = true
+	return handle, handle:GetAttribute("GripY") :: number
 end
 
 -- Replaces everything the player owns with the given loadout.

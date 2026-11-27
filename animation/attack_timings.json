@@ -1,0 +1,557 @@
+{
+ "_about": "Server attack timings per weapon (seconds), from WeaponClasses.BuildAttack (includes each weapon Speed). Regenerate with animation/dump_timings.luau after changing CombatConfig/WeaponData. Path: hitbox sweep (Sweep yaw degrees, negative = character right; Vertical pitch, positive = up; Thrust = straight ahead).",
+ "weapons": {
+  "Fists": {
+   "Class": "Light",
+   "Critical": {
+    "Active": 0.12,
+    "Name": "Uppercut",
+    "Path": {
+     "From": -30,
+     "To": 70,
+     "Type": "Vertical"
+    },
+    "Recovery": 0.35,
+    "Windup": 0.35
+   },
+   "M1": [
+    {
+     "Active": 0.085,
+     "Path": {
+      "Type": "Thrust"
+     },
+     "Recovery": 0.102,
+     "Windup": 0.128
+    },
+    {
+     "Active": 0.085,
+     "Path": {
+      "Type": "Thrust"
+     },
+     "Recovery": 0.102,
+     "Windup": 0.128
+    },
+    {
+     "Active": 0.085,
+     "Path": {
+      "Type": "Thrust"
+     },
+     "Recovery": 0.102,
+     "Windup": 0.128
+    },
+    {
+     "Active": 0.085,
+     "Path": {
+      "From": 50,
+      "To": -40,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.298,
+     "Windup": 0.128
+    }
+   ]
+  },
+  "GildedRiftblade": {
+   "Class": "Heavy",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Slamdown",
+    "Path": {
+     "From": 85,
+     "To": -35,
+     "Type": "Vertical"
+    },
+    "Recovery": 0.6,
+    "Windup": 0.9
+   },
+   "M1": [
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": -80,
+      "To": 80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.22,
+     "Windup": 0.38
+    },
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": 80,
+      "To": -80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.22,
+     "Windup": 0.38
+    },
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": 85,
+      "To": -25,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.6,
+     "Windup": 0.38
+    }
+   ]
+  },
+  "Needle": {
+   "Class": "Light",
+   "Critical": {
+    "Active": 0.1,
+    "Name": "Quick Stab",
+    "Path": {
+     "Type": "Thrust"
+    },
+    "Recovery": 0.3,
+    "Windup": 0.3
+   },
+   "M1": [
+    {
+     "Active": 0.09,
+     "Path": {
+      "From": -60,
+      "To": 60,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.108,
+     "Windup": 0.135
+    },
+    {
+     "Active": 0.09,
+     "Path": {
+      "From": 60,
+      "To": -60,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.108,
+     "Windup": 0.135
+    },
+    {
+     "Active": 0.09,
+     "Path": {
+      "Type": "Thrust"
+     },
+     "Recovery": 0.108,
+     "Windup": 0.135
+    },
+    {
+     "Active": 0.09,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.315,
+     "Windup": 0.135
+    }
+   ]
+  },
+  "RecruitGreatsword": {
+   "Class": "Heavy",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Slamdown",
+    "Path": {
+     "From": 85,
+     "To": -35,
+     "Type": "Vertical"
+    },
+    "Recovery": 0.6,
+    "Windup": 0.9
+   },
+   "M1": [
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": -80,
+      "To": 80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.22,
+     "Windup": 0.38
+    },
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": 80,
+      "To": -80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.22,
+     "Windup": 0.38
+    },
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": 85,
+      "To": -25,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.6,
+     "Windup": 0.38
+    }
+   ]
+  },
+  "RecruitMedium": {
+   "Class": "Medium",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Piercing Thrust",
+    "Path": {
+     "Type": "Thrust"
+    },
+    "Recovery": 0.4,
+    "Windup": 0.5
+   },
+   "M1": [
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.15,
+     "Windup": 0.22
+    },
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": 70,
+      "To": -70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.15,
+     "Windup": 0.22
+    },
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.15,
+     "Windup": 0.22
+    },
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": 80,
+      "To": -20,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.45,
+     "Windup": 0.22
+    }
+   ]
+  },
+  "SilverScout": {
+   "Class": "Light",
+   "Critical": {
+    "Active": 0.1,
+    "Name": "Quick Stab",
+    "Path": {
+     "Type": "Thrust"
+    },
+    "Recovery": 0.3,
+    "Windup": 0.3
+   },
+   "M1": [
+    {
+     "Active": 0.1,
+     "Path": {
+      "From": -60,
+      "To": 60,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.12,
+     "Windup": 0.15
+    },
+    {
+     "Active": 0.1,
+     "Path": {
+      "From": 60,
+      "To": -60,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.12,
+     "Windup": 0.15
+    },
+    {
+     "Active": 0.1,
+     "Path": {
+      "Type": "Thrust"
+     },
+     "Recovery": 0.12,
+     "Windup": 0.15
+    },
+    {
+     "Active": 0.1,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.35,
+     "Windup": 0.15
+    }
+   ]
+  },
+  "Swiftsilver": {
+   "Class": "Light",
+   "Critical": {
+    "Active": 0.1,
+    "Name": "Quick Stab",
+    "Path": {
+     "Type": "Thrust"
+    },
+    "Recovery": 0.3,
+    "Windup": 0.3
+   },
+   "M1": [
+    {
+     "Active": 0.105,
+     "Path": {
+      "From": -60,
+      "To": 60,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.126,
+     "Windup": 0.158
+    },
+    {
+     "Active": 0.105,
+     "Path": {
+      "From": 60,
+      "To": -60,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.126,
+     "Windup": 0.158
+    },
+    {
+     "Active": 0.105,
+     "Path": {
+      "Type": "Thrust"
+     },
+     "Recovery": 0.126,
+     "Windup": 0.158
+    },
+    {
+     "Active": 0.105,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.368,
+     "Windup": 0.158
+    }
+   ]
+  },
+  "WatchmanGreatsword": {
+   "Class": "Heavy",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Slamdown",
+    "Path": {
+     "From": 85,
+     "To": -35,
+     "Type": "Vertical"
+    },
+    "Recovery": 0.6,
+    "Windup": 0.9
+   },
+   "M1": [
+    {
+     "Active": 0.158,
+     "Path": {
+      "From": -80,
+      "To": 80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.231,
+     "Windup": 0.399
+    },
+    {
+     "Active": 0.158,
+     "Path": {
+      "From": 80,
+      "To": -80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.231,
+     "Windup": 0.399
+    },
+    {
+     "Active": 0.158,
+     "Path": {
+      "From": 85,
+      "To": -25,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.63,
+     "Windup": 0.399
+    }
+   ]
+  },
+  "WatchmanMedium": {
+   "Class": "Medium",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Piercing Thrust",
+    "Path": {
+     "Type": "Thrust"
+    },
+    "Recovery": 0.4,
+    "Windup": 0.5
+   },
+   "M1": [
+    {
+     "Active": 0.126,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.158,
+     "Windup": 0.231
+    },
+    {
+     "Active": 0.126,
+     "Path": {
+      "From": 70,
+      "To": -70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.158,
+     "Windup": 0.231
+    },
+    {
+     "Active": 0.126,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.158,
+     "Windup": 0.231
+    },
+    {
+     "Active": 0.126,
+     "Path": {
+      "From": 80,
+      "To": -20,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.473,
+     "Windup": 0.231
+    }
+   ]
+  },
+  "WayfarerGreatsword": {
+   "Class": "Heavy",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Slamdown",
+    "Path": {
+     "From": 85,
+     "To": -35,
+     "Type": "Vertical"
+    },
+    "Recovery": 0.6,
+    "Windup": 0.9
+   },
+   "M1": [
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": -80,
+      "To": 80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.22,
+     "Windup": 0.38
+    },
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": 80,
+      "To": -80,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.22,
+     "Windup": 0.38
+    },
+    {
+     "Active": 0.15,
+     "Path": {
+      "From": 85,
+      "To": -25,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.6,
+     "Windup": 0.38
+    }
+   ]
+  },
+  "WayfarerMedium": {
+   "Class": "Medium",
+   "Critical": {
+    "Active": 0.15,
+    "Name": "Piercing Thrust",
+    "Path": {
+     "Type": "Thrust"
+    },
+    "Recovery": 0.4,
+    "Windup": 0.5
+   },
+   "M1": [
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.15,
+     "Windup": 0.22
+    },
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": 70,
+      "To": -70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.15,
+     "Windup": 0.22
+    },
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": -70,
+      "To": 70,
+      "Type": "Sweep"
+     },
+     "Recovery": 0.15,
+     "Windup": 0.22
+    },
+    {
+     "Active": 0.12,
+     "Path": {
+      "From": 80,
+      "To": -20,
+      "Type": "Vertical"
+     },
+     "Recovery": 0.45,
+     "Windup": 0.22
+    }
+   ]
+  }
+ }
+}

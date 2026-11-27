@@ -246,11 +246,14 @@ function CombatService.Request(f, action: string, payload: { [string]: any }?): 
 		end
 		CombatService.Dodge(f, dir.Unit)
 		return true
+	elseif action == "Sprint" then
+		f:SetSprint(payload.On == true)
+		return f.Sprinting == (payload.On == true)
 	end
 	return false
 end
 
-local VALID_ACTIONS = { M1 = true, Critical = true, BlockStart = true, BlockEnd = true, Dodge = true }
+local VALID_ACTIONS = { M1 = true, Critical = true, BlockStart = true, BlockEnd = true, Dodge = true, Sprint = true }
 
 local function onPlayerInput(player: Player, action: any, payload: any)
 	if typeof(action) ~= "string" or not VALID_ACTIONS[action] then

@@ -7,3 +7,10 @@ Original files/
 *.rbxl.lock
 *.rbxlx.lock
 sourcemap.json
+
+# Blender working files written by animation/make_set.py (regenerate any time)
+animation/blend/
+__pycache__/
+
+# Preview renders written by animation/make_set.py (regenerate any time)
+animation/previews/

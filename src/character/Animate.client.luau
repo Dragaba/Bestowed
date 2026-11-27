@@ -1,0 +1,3 @@
+-- Intentionally empty. A script named "Animate" in StarterCharacterScripts stops Roblox from
+-- inserting its default Animate script (whose idle/walk/tool animations would fight our clips).
+-- Every fighter is animated by src/client/AnimController + ClipPlayer instead.

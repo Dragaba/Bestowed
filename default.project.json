@@ -13,9 +13,19 @@
       }
     },
     "StarterPlayer": {
+      "$properties": {
+        "GameSettingsAvatar": "R6",
+        "EnableMouseLockOption": false
+      },
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"
+        }
+      },
+      "StarterCharacterScripts": {
+        "$className": "StarterCharacterScripts",
+        "Animate": {
+          "$path": "src/character/Animate.client.luau"
         }
       }
     },

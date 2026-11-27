@@ -26,15 +26,18 @@ CombatConfig.Global = {
 	Hitstun = 0.35,
 	GuardBreakStun = 1.5,
 	BlockConeDegrees = 140, -- block and parry only work against hits from inside this front cone
-	ArmReach = 1.5, -- shoulder to hand
+	ArmReach = 1.5, -- shoulder to hand (R6: 1.25 from the shoulder joint to the grip; a bit of slack)
+	HitboxOriginHeight = 0.5, -- hitbox origin above the HumanoidRootPart center (R6 shoulder height)
 	SampleSpacing = 0.8, -- distance between hitbox samples along the blade
 	MaxSweepStepDegrees = 12, -- arcs are subdivided so fast swings can't skip a target
 	KnockbackDuration = 0.15,
 }
 
--- Walk speed per combat state.
+-- Walk speed per combat state. Run is the sprint speed (hold LeftShift or double-tap W), only
+-- while Idle: attacking, blocking, parrying, rolling or being stunned stops the sprint.
 CombatConfig.Speeds = {
 	Idle = 16,
+	Run = 24,
 	Attacking = 9,
 	Blocking = 8,
 	Parrying = 10,

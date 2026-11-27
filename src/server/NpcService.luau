@@ -6,7 +6,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Animations = require(Shared.Animations)
+local Rig = require(Shared.Rig)
+local WeaponData = require(Shared.WeaponData)
 local CombatConfig = require(Shared.CombatConfig)
 local Loadouts = require(Shared.Loadouts)
 
@@ -47,7 +48,7 @@ local function buildRig(name: string, color: Color3, cframe: CFrame): Model
 	desc.RightArmColor = color
 	desc.LeftLegColor = Color3.fromRGB(50, 50, 55)
 	desc.RightLegColor = Color3.fromRGB(50, 50, 55)
-	local rig = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	local rig = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R6)
 	rig.Name = name
 	local humanoid = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -109,84 +110,9 @@ local function threatened(f, attacker, attack): boolean
 	return flat.Magnitude < 0.5 or attacker.Root.CFrame.LookVector:Dot(flat.Unit) > 0.2
 end
 
----------------------------------------------------------------- NPC animation (real Ids only)
--- NPCs have no Animate script. When a slot has a real animation Id, the server plays it
--- (it replicates). Slots without an Id are drawn by every client as procedural poses.
-
-local function playNpcAnim(f, id: string, duration: number?, looped: boolean?)
-	local animator = f.Humanoid:FindFirstChildOfClass("Animator")
-	if not animator then
-		animator = Instance.new("Animator")
-		animator.Parent = f.Humanoid
-	end
-	f.NpcTracks = f.NpcTracks or {}
-	local track = f.NpcTracks[id]
-	if not track then
-		local anim = Instance.new("Animation")
-		anim.AnimationId = id
-		track = (animator :: Animator):LoadAnimation(anim)
-		track.Priority = looped and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Action
-		track.Looped = looped == true
-		f.NpcTracks[id] = track
-	end
-	track:Play(0.05)
-	if duration and duration > 0 then
-		task.defer(function()
-			if track.Length > 0 then
-				track:AdjustSpeed(track.Length / duration)
-			end
-		end)
-	end
-	return track
-end
-
--- Listen to every attack starting; disconnected when this NPC dies (respawns get fresh ones).
 local function listenAttacks(f, callback)
 	f.Connections = f.Connections or {}
 	table.insert(f.Connections, CombatService.AttackStarted:Connect(callback))
-end
-
-local function hookNpcAnimations(f)
-	local holdTrack
-	local function updateHold()
-		if holdTrack then
-			holdTrack:Stop(0.1)
-			holdTrack = nil
-		end
-		local id = Animations.IdOf(Animations.Slot(f.ClassName, "Hold", nil, f.WeaponId))
-		if id then
-			holdTrack = playNpcAnim(f, id, nil, true)
-		end
-	end
-	f.Model:GetAttributeChangedSignal("Class"):Connect(updateHold)
-	f.Model:GetAttributeChangedSignal("WeaponId"):Connect(updateHold)
-	updateHold()
-
-	listenAttacks(f, function(attacker, attack)
-		if attacker ~= f then
-			return
-		end
-		local id = Animations.IdOf(Animations.Slot(f.ClassName, attack.Kind, attack.Index, f.WeaponId))
-		if id then
-			playNpcAnim(f, id, attack.Windup + attack.Active + attack.Recovery)
-		end
-	end)
-
-	f.Model:GetAttributeChangedSignal("State"):Connect(function()
-		if f.State == S.Stunned and f.StunReason == "Parried" then
-			local id = Animations.IdOf(Animations.Shared.Stagger)
-			if id then
-				playNpcAnim(f, id, CombatConfig.Parry.AttackerStagger)
-			end
-		end
-		if f.State ~= S.Attacking and f.NpcTracks then
-			for trackId, track in f.NpcTracks do
-				if track ~= holdTrack and track.IsPlaying and f.State ~= S.Stunned then
-					track:Stop(0.1)
-				end
-			end
-		end
-	end)
 end
 
 ---------------------------------------------------------------- brains
@@ -323,7 +249,6 @@ local function spawnTrainer(def)
 		tool.Parent = rig
 		f:SetWeapon(def.Weapon)
 	end
-	hookNpcAnimations(f)
 
 	-- Walk back to the post when knocked away.
 	task.spawn(function()
@@ -382,19 +307,23 @@ local function spawnGiver(def, position: Vector3)
 	local head = rig:WaitForChild("Head") :: BasePart
 	label(head, def.Name .. " - " .. def.Loadout, 2.2)
 
-	-- Show the weapon they hand out (decoration only, not a fighter).
+	-- Show the weapon they hand out (decoration only, not a fighter): held in the right hand, point
+	-- resting on the ground in front of them.
 	local loadout = Loadouts.List[def.Loadout]
 	local first = loadout and loadout.Weapons[1]
 	if first then
-		local tool = WeaponService.CreateTool(first)
-		if tool then
-			local handle = tool:FindFirstChild("Handle") :: BasePart
-			local hand = rig:FindFirstChild("RightHand") :: BasePart
+		local handle, gripY = WeaponService.CosmeticHandle(first)
+		local arm = rig:FindFirstChild("Right Arm") :: BasePart?
+		local weapon = WeaponData.Get(first)
+		if handle and arm and weapon then
+			local gripFrame = arm.CFrame * Rig.HandGrip
+			local height = gripFrame.Position.Y - (root.Position.Y - 3)
+			local tip = WeaponData.TipDistance(weapon)
+			local tilt = math.asin(math.clamp(height / tip, 0, 1))
 			handle.Name = "DisplayWeapon"
 			handle.Anchored = true
-			handle.CFrame = hand.CFrame * CFrame.new(0, -0.2, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * tool.Grip:Inverse()
+			handle.CFrame = gripFrame * CFrame.Angles(0, 0, tilt) * CFrame.new(0, -gripY, 0)
 			handle.Parent = rig
-			tool:Destroy()
 		end
 	end
 

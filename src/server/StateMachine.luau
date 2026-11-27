@@ -56,6 +56,8 @@ function Fighter.new(model: Model, humanoid: Humanoid, player: Player?)
 	self.IFrameStart = 0
 	self.IFrameEnd = 0
 	self.BlockHeld = false
+	self.SprintHeld = false -- the player is holding sprint (LeftShift / double-tap W)
+	self.Sprinting = false -- actually running: SprintHeld and Idle
 
 	self.DefaultJump = humanoid.JumpHeight
 
@@ -81,13 +83,28 @@ function Fighter:Sync()
 	m:SetAttribute("ParryLockUntil", self.ParryLockUntil)
 	m:SetAttribute("Combo", self.Combo) -- next M1 index (client uses it to pick the predicted pose)
 	m:SetAttribute("LastM1", self.LastM1)
+	m:SetAttribute("Sprinting", self.Sprinting) -- clients pick the Run clip from this
 end
 
 function Fighter:_applyMovement()
 	local h = self.Humanoid
-	h.WalkSpeed = CombatConfig.Speeds[self.State] or CombatConfig.Speeds.Idle
+	-- Sprinting only while Idle: any action (attack, block, parry, roll, stun) stops it, and it
+	-- comes back on its own if the sprint key is still held when the fighter is Idle again.
+	self.Sprinting = self.SprintHeld and self.State == S.Idle
+	if self.Sprinting then
+		h.WalkSpeed = CombatConfig.Speeds.Run
+	else
+		h.WalkSpeed = CombatConfig.Speeds[self.State] or CombatConfig.Speeds.Idle
+	end
 	local noJump = self.State ~= S.Idle and self.State ~= S.Rolling
 	h.JumpHeight = noJump and 0 or self.DefaultJump
+end
+
+-- Sprint key pressed / released (server-authoritative: the client only asks).
+function Fighter:SetSprint(held: boolean)
+	self.SprintHeld = held
+	self:_applyMovement()
+	self.Model:SetAttribute("Sprinting", self.Sprinting)
 end
 
 -- Changes state and cancels whatever was running. Returns the new token.

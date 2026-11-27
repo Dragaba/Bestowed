@@ -1,101 +1,76 @@
--- Animation slots per weapon class (Light / Medium / Heavy), per-weapon overrides, plus shared ones.
+-- Animation slots. Every slot is a clip name; clips are found by convention in
+-- src/shared/AnimationClips/<Set>/<Clip>.luau (see ClipLibrary for the lookup chain).
 --
---   Id:   an Animation asset ("rbxassetid://123"). When set (and UseIds is true) the real
---         animation plays and the procedural pose for that slot is skipped.
---   Pose: name of the procedural placeholder pose in src/client/Poses.luau, used while Id is empty.
+-- Clip names:
+--   attacks      M1_1 .. M1_4 (Heavy has 3), Critical
+--   weapon       Hold (stance while the weapon is out), Equip (unsheathe), Unequip (sheathe), Block
+--   locomotion   Idle, Walk, Run, Jump, Fall
+--   shared       Parry, Roll, Hitstun, Stagger, GuardBroken
 --
--- The Ids below are basic Roblox-owned R15 animations (default Animate script and Knight pack),
--- checked as creator "Roblox", so they load in any game. They are stand-ins: replace them with
--- your own animations. Slots with no Id had no reasonable Roblox-owned animation.
-
-local ROBLOX = {
-	ToolHold = "rbxassetid://507768375", -- R15 toolnone
-	ToolSlash = "rbxassetid://522635514", -- R15 sword slash
-	ToolLunge = "rbxassetid://522638767", -- R15 sword lunge
-	KnightFall = "rbxassetid://657600338", -- Knight pack fall, used as stagger
-}
+-- Fallback below is only used while no set in the chain has the clip: it names the procedural
+-- placeholder pose (src/client/Poses.luau) for that slot, looked up along the same chain of set
+-- names. A slot with no clip and no fallback pose simply doesn't animate.
 
 local Animations = {}
 
--- Set to false to see only the procedural poses (useful to compare timings).
-Animations.UseIds = true
-
--- Per-weapon overrides, keyed by weapon id. Checked before the class slots. Only the slots a
--- weapon defines are overridden; everything else falls through to its class, then Shared.
--- Fists are the unarmed weapon (an empty "WeaponId" resolves to "Fists").
-Animations.Weapons = {
-	Fists = {
-		Hold = { Id = "" },
-		Block = { Id = "", Pose = "BlockFists" },
-		M1 = {
-			{ Id = "", Pose = "JabRight" },
-			{ Id = "", Pose = "JabLeft" },
-			{ Id = "", Pose = "JabRight" },
-			{ Id = "", Pose = "HookLeft" },
-		},
-		Critical = { Id = "", Pose = "Uppercut" },
-	},
-}
-
-Animations.Classes = {
-	Light = {
-		Hold = { Id = ROBLOX.ToolHold },
-		Block = { Id = "", Pose = "BlockWeapon" },
-		M1 = {
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashRight" },
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashLeft" },
-			{ Id = ROBLOX.ToolSlash, Pose = "Stab" },
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashRight" },
-		},
-		Critical = { Id = ROBLOX.ToolLunge, Pose = "Stab" },
-	},
-	Medium = {
-		Hold = { Id = ROBLOX.ToolHold },
-		Block = { Id = "", Pose = "BlockWeapon" },
-		M1 = {
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashRight" },
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashLeft" },
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashRight" },
-			{ Id = ROBLOX.ToolSlash, Pose = "Overhead" },
-		},
-		Critical = { Id = ROBLOX.ToolLunge, Pose = "Thrust" },
-	},
-	Heavy = {
-		Hold = { Id = ROBLOX.ToolHold },
-		Block = { Id = "", Pose = "BlockWeapon" },
-		M1 = {
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashRight" },
-			{ Id = ROBLOX.ToolSlash, Pose = "SlashLeft" },
-			{ Id = ROBLOX.ToolSlash, Pose = "Overhead" },
-		},
-		Critical = { Id = "", Pose = "Slam" },
-	},
-}
-
-Animations.Shared = {
-	Parry = { Id = "", Pose = "Parry" },
-	Roll = { Id = "", Pose = "Roll" },
-	Hitstun = { Id = "", Pose = "Hitstun" },
-	Stagger = { Id = ROBLOX.KnightFall, Pose = "Stagger" },
-	GuardBroken = { Id = "", Pose = "GuardBroken" },
-}
-
--- action: "Hold", "Block", "M1", "Critical", or a Shared slot name.
--- Lookup order: Animations.Weapons[weaponId], then the class, then Shared. A nil / "" weaponId is Fists.
-function Animations.Slot(className: string?, action: string, index: number?, weaponId: string?)
-	local key = (weaponId and weaponId ~= "") and weaponId or "Fists"
-	local weaponSet = Animations.Weapons[key]
-	local classSet = Animations.Classes[className or "Light"] or Animations.Classes.Light
-	if action == "M1" then
-		local list = (weaponSet and weaponSet.M1) or classSet.M1
-		return list[(((index or 1) - 1) % #list) + 1]
+function Animations.AttackClip(kind: string, index: number?): string
+	if kind == "Critical" then
+		return "Critical"
 	end
-	return (weaponSet and weaponSet[action]) or classSet[action] or Animations.Shared[action]
+	return "M1_" .. tostring(index or 1)
 end
 
-function Animations.IdOf(slot): string?
-	if Animations.UseIds and slot and slot.Id and slot.Id ~= "" then
-		return slot.Id
+Animations.Fallback = {
+	Fists = {
+		Block = "BlockFists",
+		M1_1 = "JabRight",
+		M1_2 = "JabLeft",
+		M1_3 = "JabRight",
+		M1_4 = "HookLeft",
+		Critical = "Uppercut",
+	},
+	Light = {
+		Hold = "HoldWeapon",
+		Block = "BlockWeapon",
+		M1_1 = "SlashRight",
+		M1_2 = "SlashLeft",
+		M1_3 = "Stab",
+		M1_4 = "SlashRight",
+		Critical = "Stab",
+	},
+	Medium = {
+		Hold = "HoldWeapon",
+		Block = "BlockWeapon",
+		M1_1 = "SlashRight",
+		M1_2 = "SlashLeft",
+		M1_3 = "SlashRight",
+		M1_4 = "Overhead",
+		Critical = "Thrust",
+	},
+	Heavy = {
+		Hold = "HoldWeapon",
+		Block = "BlockWeapon",
+		M1_1 = "SlashRight",
+		M1_2 = "SlashLeft",
+		M1_3 = "Overhead",
+		Critical = "Slam",
+	},
+	Shared = {
+		Parry = "Parry",
+		Roll = "Roll",
+		Hitstun = "Hitstun",
+		Stagger = "Stagger",
+		GuardBroken = "GuardBroken",
+	},
+}
+
+-- The fallback pose name for a clip along a chain of set names (nil if none).
+function Animations.FallbackPose(chain: { string }, clipName: string): string?
+	for _, setName in chain do
+		local set = Animations.Fallback[setName]
+		if set and set[clipName] then
+			return set[clipName]
+		end
 	end
 	return nil
 end

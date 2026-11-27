@@ -4,6 +4,8 @@
 -- input comes back as "Reject" and the prediction is cancelled.
 --
 -- M1: left click (hold to keep swinging) · R: critical · F: tap = parry, hold = block · Q: dodge roll
+-- LeftShift (hold) or double-tap W (hold W): sprint. The server decides the speed; sprinting pauses
+-- during any action and resumes while the key is still held.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,7 +13,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Animations = require(Shared.Animations)
 local CombatConfig = require(Shared.CombatConfig)
 local CombatStates = require(Shared.CombatStates)
 local Net = require(Shared.Net)
@@ -159,7 +160,7 @@ local function tryDodge()
 	Debris:AddItem(lv, D.Duration)
 
 	busyUntil = os.clock() + D.Duration
-	AnimController.Hold(character, Animations.Shared.Roll, D.Duration)
+	AnimController.PlayHeld(character, "Roll", D.Duration)
 	Effects.OnDodge(character)
 	send("Dodge", { Dir = dir, Seq = nextSeq() })
 end
@@ -173,7 +174,7 @@ local function blockStart()
 	if CombatStates.Can(state, "Block", context(character)) then
 		local locked = workspace:GetServerTimeNow() < (character:GetAttribute("ParryLockUntil") or 0)
 		if not locked then
-			AnimController.Hold(character, Animations.Shared.Parry)
+			AnimController.PlayHeld(character, "Parry")
 		end
 	end
 	send("BlockStart", {})
@@ -203,6 +204,7 @@ function InputController.OnReject(model: Model, action: string, rejectedSeq: num
 	end
 	busyUntil = 0
 	AnimController.Stop(model)
+	Effects.CancelCritical(model)
 	if action == "Dodge" then
 		local root = model:FindFirstChild("HumanoidRootPart")
 		if root then
@@ -213,6 +215,22 @@ function InputController.OnReject(model: Model, action: string, rejectedSeq: num
 				end
 			end
 		end
+	end
+end
+
+---------------------------------------------------------------- sprint
+
+local shiftHeld = false
+local doubleTapW = false
+local lastWPress = 0
+local sprintSent = false
+local DOUBLE_TAP = 0.3
+
+local function updateSprint(force: boolean?)
+	local want = shiftHeld or doubleTapW
+	if want ~= sprintSent or force then
+		sprintSent = want
+		send("Sprint", { On = want })
 	end
 end
 
@@ -232,6 +250,16 @@ function InputController.Init()
 			blockStart()
 		elseif input.KeyCode == Enum.KeyCode.Q then
 			tryDodge()
+		elseif input.KeyCode == Enum.KeyCode.LeftShift then
+			shiftHeld = true
+			updateSprint()
+		elseif input.KeyCode == Enum.KeyCode.W then
+			local t = os.clock()
+			if t - lastWPress < DOUBLE_TAP then
+				doubleTapW = true
+				updateSprint()
+			end
+			lastWPress = t
 		end
 	end)
 
@@ -240,6 +268,12 @@ function InputController.Init()
 			mouseHeld = false
 		elseif input.KeyCode == Enum.KeyCode.F then
 			blockEnd()
+		elseif input.KeyCode == Enum.KeyCode.LeftShift then
+			shiftHeld = false
+			updateSprint()
+		elseif input.KeyCode == Enum.KeyCode.W then
+			doubleTapW = false
+			updateSprint()
 		end
 	end)
 
@@ -255,6 +289,8 @@ function InputController.Init()
 		busyUntil = 0
 		mouseHeld = false
 		table.clear(InputController.Predicted)
+		-- The new fighter starts not sprinting: tell the server again if the key is held.
+		task.delay(0.5, updateSprint, true)
 	end)
 end
 

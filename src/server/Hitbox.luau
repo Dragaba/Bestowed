@@ -54,7 +54,7 @@ function Hitbox.Sweep(attacker, attack, token: number, getFighter, onHit)
 	local stopped = false
 
 	local function sample(dir: Vector3)
-		local origin = root.Position + root.CFrame.UpVector * 0.8
+		local origin = root.Position + root.CFrame.UpVector * G.HitboxOriginHeight
 		local d = attack.BladeStart
 		while true do
 			local pos = origin + dir * d

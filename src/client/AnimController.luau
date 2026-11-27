@@ -1,233 +1,344 @@
--- Plays combat animations for every fighter on this client.
---   * Slots with a real animation Id: only the owner plays them (your own character here,
---     NPCs on the server); Roblox replicates them to everyone else.
---   * Slots without an Id: every client draws the procedural pose from Poses.luau by
---     tweening the R15 joint offsets (visual only, nothing replicates).
--- Attacks are driven by Action events; held poses (block, parry, roll, stun) by the
--- State attribute the server sets on each character.
-local Players = game:GetService("Players")
+-- Drives the clip player for every fighter on this client (players and NPCs; nothing replicates).
+--   * Locomotion: Idle / Walk / Run / Jump / Fall from the character's velocity, floor and the
+--     server's "Sprinting" attribute. Sheathed or unarmed: the Default set. Weapon out: that
+--     weapon's set chain (weapon -> class -> Default).
+--   * Hold: the weapon stance ("Hold") while a Tool is equipped, except while running.
+--   * Actions: attacks (from Action events, time-warped to the server timing), Equip / Unequip
+--     (Tool added to / removed from the character) and held states (block, parry, roll, stun)
+--     from the State attribute.
+-- Clips come from ClipLibrary; a slot no set provides falls back to the procedural Poses.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Animations = require(Shared.Animations)
+local ClipLibrary = require(Shared.ClipLibrary)
 local CombatConfig = require(Shared.CombatConfig)
+local Rig = require(Shared.Rig)
+
+local ClipPlayer = require(script.Parent.ClipPlayer)
 local Poses = require(script.Parent.Poses)
+
+local L = ClipPlayer.Layer
 
 local AnimController = {}
 
-local JOINTS = { "RightShoulder", "LeftShoulder", "RightElbow", "LeftElbow", "Waist", "Neck" }
-local rigs = setmetatable({}, { __mode = "k" })
+-- Reference speeds the Walk / Run clips are authored for (playback scales with the real speed).
+AnimController.WalkReference = CombatConfig.Speeds.Idle
+AnimController.RunReference = CombatConfig.Speeds.Run
+AnimController.MaxDistance = 250 -- fighters further than this from the camera are not animated
 
-local function getRig(model: Model)
-	local rig = rigs[model]
-	if rig then
-		return rig
+local states: { [Model]: any } = setmetatable({}, { __mode = "k" }) :: any
+
+---------------------------------------------------------------- pose fallbacks -> clips
+
+local poseClips: { [string]: any } = {}
+
+local function toJointDegrees(joint: string, deg): { number }
+	if joint == "RightGrip" then
+		return { deg[1], deg[2], deg[3] }
 	end
-	-- joints[name] = { target = instance to tween, prop = property name }
-	-- Motor6D rigs: tween C0. AnimationConstraint rigs (Studio's newer default): tween the
-	-- parent-side attachment's CFrame, which plays the same role as C0.
-	rig = { joints = {}, base = {}, tweens = {}, seq = 0, tracks = {}, heldTrack = nil, lastState = "Idle" }
-	for _, d in model:GetDescendants() do
-		if table.find(JOINTS, d.Name) then
-			if d:IsA("Motor6D") then
-				rig.joints[d.Name] = { target = d, prop = "C0" }
-				rig.base[d.Name] = d.C0
-			elseif d:IsA("AnimationConstraint") and d.Attachment0 then
-				rig.joints[d.Name] = { target = d.Attachment0, prop = "CFrame" }
-				rig.base[d.Name] = d.Attachment0.CFrame
-			end
+	local x = deg[1]
+	if joint == "RootJoint" or joint == "Neck" then
+		x = -x
+	end
+	local o = CFrame.Angles(math.rad(x), math.rad(deg[2]), math.rad(deg[3]))
+	local f = (Rig.RestC0[joint] or CFrame.identity).Rotation
+	local rx, ry, rz = (f:Inverse() * o * f):ToEulerAnglesXYZ()
+	return { math.deg(rx), math.deg(ry), math.deg(rz) }
+end
+
+local function convertPose(pose, armed: boolean)
+	local out = {}
+	for joint, deg in pose do
+		if armed and joint == "Right Shoulder" then
+			local base = Poses.ArmedBase[joint]
+			local o = CFrame.Angles(math.rad(deg[1]), math.rad(deg[2]), math.rad(deg[3]))
+				* CFrame.Angles(math.rad(base[1]), math.rad(base[2]), math.rad(base[3]))
+			local rx, ry, rz = o:ToEulerAnglesXYZ()
+			deg = { math.deg(rx), math.deg(ry), math.deg(rz) }
 		end
+		out[joint] = { Rot = toJointDegrees(joint, deg), Ease = "Quad.InOut" }
 	end
-	rigs[model] = rig
-	return rig
+	return out
 end
 
-local function tweenTo(rig, pose, duration: number, style: Enum.EasingStyle?, direction: Enum.EasingDirection?)
-	local info = TweenInfo.new(math.max(duration, 0.01), style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out)
-	for name, joint in rig.joints do
-		if joint.target.Parent then
-			local a = pose and pose[name]
-			local offset = a and CFrame.Angles(math.rad(a[1]), math.rad(a[2]), math.rad(a[3])) or CFrame.identity
-			if rig.tweens[name] then
-				rig.tweens[name]:Cancel()
-			end
-			local tween = TweenService:Create(joint.target, info, { [joint.prop] = rig.base[name] * offset })
-			rig.tweens[name] = tween
-			tween:Play()
+-- mode "attack": Windup -> Strike with the WindupEnd / StrikeEnd markers; "hold": one held pose.
+local function poseClip(poseName: string, mode: string)
+	local key = poseName .. "/" .. mode
+	if poseClips[key] ~= nil then
+		return poseClips[key] or nil
+	end
+	local pose = Poses[poseName]
+	local clip = nil
+	if pose and mode == "attack" and pose.Windup and pose.Strike then
+		local windup = convertPose(pose.Windup, pose.Armed == true)
+		local strike = convertPose(pose.Strike, pose.Armed == true)
+		for joint in windup do
+			strike[joint] = strike[joint] or { Rot = { 0, 0, 0 } }
 		end
+		for joint in strike do
+			windup[joint] = windup[joint] or { Rot = { 0, 0, 0 } }
+		end
+		clip = ClipLibrary.FromData({
+			Duration = 1,
+			Looped = false,
+			Markers = { WindupEnd = 0.4, StrikeEnd = 0.6 },
+			Keyframes = {
+				{ Time = 0.4, Poses = windup },
+				{ Time = 0.6, Poses = strike },
+			},
+		}, "Poses", poseName)
+	elseif pose and pose.Hold then
+		clip = ClipLibrary.FromData({
+			Duration = 0.1,
+			Looped = false,
+			Markers = {},
+			Keyframes = { { Time = 0, Poses = convertPose(pose.Hold, pose.Armed == true) } },
+		}, "Poses", poseName)
 	end
+	if clip then
+		clip.IsPose = true
+		clip.IsAttack = mode == "attack"
+	end
+	poseClips[key] = clip or false
+	return clip
 end
 
-local function isLocal(model: Model): boolean
-	return model == Players.LocalPlayer.Character
+-- The clip for a slot along a chain, or the fallback pose turned into a clip.
+local function resolve(chain: { string }, clipName: string, mode: string)
+	local clip = ClipLibrary.Find(chain, clipName)
+	if clip then
+		return clip
+	end
+	local poseName = Animations.FallbackPose(chain, clipName)
+	if poseName then
+		return poseClip(poseName, mode)
+	end
+	return nil
+end
+AnimController.Resolve = resolve
+
+---------------------------------------------------------------- per-fighter state
+
+-- The equipped weapon id (nil = unarmed) and whether a weapon is drawn.
+local function weaponOf(model: Model): (string?, boolean)
+	local tool = model:FindFirstChildOfClass("Tool")
+	local id = tool and tool:GetAttribute("WeaponId")
+	if type(id) == "string" and id ~= "" then
+		return id, true
+	end
+	return nil, false
 end
 
-local function getTrack(model: Model, rig, id: string): AnimationTrack?
-	local track = rig.tracks[id]
-	if track then
-		return track
+local function getState(model: Model)
+	local s = states[model]
+	if not s then
+		s = {
+			model = model,
+			humanoid = model:FindFirstChildOfClass("Humanoid"),
+			root = model:FindFirstChild("HumanoidRootPart"),
+			lastState = "Idle",
+			airSince = nil,
+			action = nil, -- "attack" | "held" | "oneshot"
+		}
+		states[model] = s
+		ClipPlayer.GetRig(model)
 	end
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-	if not animator then
-		return nil
-	end
-	local anim = Instance.new("Animation")
-	anim.AnimationId = id
-	local ok, result = pcall(function()
-		return (animator :: Animator):LoadAnimation(anim)
-	end)
-	if not ok then
-		return nil
-	end
-	result.Priority = Enum.AnimationPriority.Action
-	rig.tracks[id] = result
-	return result
+	return s
 end
 
-local function playTrack(model: Model, rig, id: string, duration: number?)
-	local track = getTrack(model, rig, id)
-	if not track then
-		return nil
-	end
-	track:Play(0.05)
-	if duration and duration > 0 then
-		task.defer(function()
-			if track.Length > 0 then
-				track:AdjustSpeed(track.Length / duration)
-			end
-		end)
-	end
-	return track
+local function playAction(model: Model, clip, opts, kind: string)
+	local s = getState(model)
+	s.action = kind
+	opts.name = opts.name or clip.Name
+	return ClipPlayer.Play(model, L.Action, clip, opts)
 end
 
-local function stopHeldTrack(rig)
-	if rig.heldTrack then
-		rig.heldTrack:Stop(0.1)
-		rig.heldTrack = nil
-	end
-end
+---------------------------------------------------------------- public API
 
--- info: { Kind, Index, Class, WeaponId, Windup, Active, Recovery }
+-- An attack started. info: { Kind, Index, Class, WeaponId, Windup, Active, Recovery }
 function AnimController.PlayAction(model: Model, info)
-	local rig = getRig(model)
-	rig.seq += 1
-	local my = rig.seq
-	stopHeldTrack(rig)
-
-	local slot = Animations.Slot(info.Class, info.Kind, info.Index, info.WeaponId)
-	if not slot then
+	local weaponId = (info.WeaponId and info.WeaponId ~= "") and info.WeaponId or nil
+	local clip = resolve(ClipLibrary.Chain(weaponId), Animations.AttackClip(info.Kind, info.Index), "attack")
+	if not clip then
+		AnimController.Release(model)
 		return
 	end
-	local id = Animations.IdOf(slot)
-	if id then
-		tweenTo(rig, nil, 0.08)
-		if isLocal(model) then
-			playTrack(model, rig, id, info.Windup + info.Active + info.Recovery)
-		end
-		return
-	end
-
-	local pose = Poses[slot.Pose]
-	if not pose then
-		return
-	end
-	tweenTo(rig, pose.Windup, info.Windup, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	task.delay(info.Windup, function()
-		if rig.seq == my then
-			tweenTo(rig, pose.Strike, info.Active, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		end
-	end)
-	task.delay(info.Windup + info.Active + 0.04, function()
-		if rig.seq == my then
-			tweenTo(rig, nil, math.max(info.Recovery, 0.12), Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		end
-	end)
+	local windup, active, recovery = info.Windup, info.Active, info.Recovery
+	playAction(model, clip, {
+		fadeIn = clip.IsPose and math.max(windup * 0.8, 0.05) or 0.06,
+		timeFn = function(elapsed)
+			return ClipLibrary.AttackTime(clip, elapsed, windup, active, recovery)
+		end,
+		autoStop = 0.25,
+	}, "attack")
 end
 
--- Holds a pose (block, parry, roll, stun). Optional duration releases it automatically.
-function AnimController.Hold(model: Model, slot, duration: number?)
-	local rig = getRig(model)
-	rig.seq += 1
-	local my = rig.seq
-	stopHeldTrack(rig)
-	if not slot then
+-- A held action ("Block", "Parry", "Roll", "Hitstun", "Stagger", "GuardBroken").
+-- duration stretches the whole clip to that many seconds and then releases it.
+function AnimController.PlayHeld(model: Model, clipName: string, duration: number?)
+	local s = getState(model)
+	local current = ClipPlayer.Current(model, L.Action)
+	if current and current.name == clipName and s.action == "held" and os.clock() - current.started < 0.3 then
+		return -- already playing (our own prediction, then the server's state)
+	end
+	local weaponId = weaponOf(model)
+	local clip = resolve(ClipLibrary.Chain(weaponId), clipName, "hold")
+	if not clip then
+		AnimController.Release(model)
 		return
 	end
-	local id = Animations.IdOf(slot)
-	if id then
-		tweenTo(rig, nil, 0.08)
-		if isLocal(model) then
-			rig.heldTrack = playTrack(model, rig, id, duration)
-		end
-	else
-		local pose = Poses[slot.Pose]
-		tweenTo(rig, pose and pose.Hold, 0.08)
+	playAction(model, clip, {
+		fadeIn = 0.08,
+		duration = (duration and not clip.Looped) and duration or nil,
+		autoStop = duration and 0.12 or nil,
+		name = clipName,
+	}, "held")
+end
+
+-- A one-shot at natural speed that ends by itself (Equip / Unequip). No clip: nothing plays.
+function AnimController.PlayOneShot(model: Model, clipName: string, weaponId: string?)
+	local clip = ClipLibrary.Find(ClipLibrary.Chain(weaponId), clipName)
+	if not clip then
+		return
 	end
-	if duration then
-		task.delay(duration, function()
-			if rig.seq == my then
-				AnimController.Release(model)
-			end
-		end)
-	end
+	playAction(model, clip, { fadeIn = 0.08, autoStop = 0.2, name = clipName }, "oneshot")
 end
 
 function AnimController.Release(model: Model)
-	local rig = getRig(model)
-	rig.seq += 1
-	stopHeldTrack(rig)
-	tweenTo(rig, nil, 0.12)
+	if states[model] then
+		states[model].action = nil
+	end
+	ClipPlayer.Stop(model, L.Action, 0.15)
 end
 
--- Cancels everything (weapon switch, rejected input).
+-- Cancels the current action (weapon switch, rejected input).
 function AnimController.Stop(model: Model)
-	local rig = getRig(model)
-	for _, track in rig.tracks do
-		if track.IsPlaying then
-			track:Stop(0.08)
+	if states[model] then
+		states[model].action = nil
+	end
+	ClipPlayer.Stop(model, L.Action, 0.1)
+end
+
+---------------------------------------------------------------- locomotion + hold (every frame)
+
+local function updateLocomotion(s)
+	local model, humanoid, root = s.model, s.humanoid, s.root
+	if not humanoid or not root or not root.Parent then
+		return
+	end
+	local weaponId, drawn = weaponOf(model)
+	local velocity = root.AssemblyLinearVelocity
+	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+
+	if humanoid.FloorMaterial == Enum.Material.Air then
+		s.airSince = s.airSince or os.clock()
+	else
+		s.airSince = nil
+	end
+	local name
+	if s.airSince and os.clock() - s.airSince > 0.1 then
+		name = velocity.Y > 1 and "Jump" or "Fall"
+	elseif speed < 0.75 then
+		name = "Idle"
+	elseif model:GetAttribute("Sprinting") and speed > (AnimController.WalkReference + AnimController.RunReference) / 2 then
+		name = "Run"
+	else
+		name = "Walk"
+	end
+
+	local airborne = name == "Jump" or name == "Fall"
+	local chain = airborne and ClipLibrary.Chain(weaponId) or ClipLibrary.LocomotionChain(weaponId, drawn)
+	local clip = ClipLibrary.Find(chain, name)
+	if not clip and airborne then
+		clip = ClipLibrary.Find(ClipLibrary.LocomotionChain(weaponId, drawn), "Idle")
+	end
+	local current = ClipPlayer.Current(model, L.Locomotion)
+	if clip and (not current or current.clip ~= clip) then
+		local start = 0
+		-- Walk <-> Run keep the step phase so the feet don't jump.
+		if current and current.clip.Looped and clip.Looped and (name == "Walk" or name == "Run") then
+			local phase = ((current.start + current.elapsed) % current.clip.Duration) / current.clip.Duration
+			start = phase * clip.Duration
+		end
+		current = ClipPlayer.Play(model, L.Locomotion, clip, {
+			fadeIn = airborne and 0.1 or 0.2,
+			start = start,
+			name = name,
+		})
+	elseif not clip and current then
+		ClipPlayer.Stop(model, L.Locomotion, 0.2)
+		current = nil
+	end
+	if current then
+		if name == "Walk" then
+			current.speed = math.clamp(speed / AnimController.WalkReference, 0.4, 1.6)
+		elseif name == "Run" then
+			current.speed = math.clamp(speed / AnimController.RunReference, 0.6, 1.5)
+		else
+			current.speed = 1
 		end
 	end
-	AnimController.Release(model)
+
+	-- Hold stance: weapon out and not running.
+	local hold = nil
+	if drawn and name ~= "Run" then
+		hold = resolve(ClipLibrary.Chain(weaponId), "Hold", "hold")
+	end
+	local currentHold = ClipPlayer.Current(model, L.Hold)
+	if hold and (not currentHold or currentHold.clip ~= hold) then
+		ClipPlayer.Play(model, L.Hold, hold, { fadeIn = 0.2, name = "Hold" })
+	elseif not hold and currentHold then
+		ClipPlayer.Stop(model, L.Hold, 0.2)
+	end
 end
 
+---------------------------------------------------------------- state -> held actions
+
 local function onStateChanged(model: Model)
-	local rig = getRig(model)
+	local s = getState(model)
 	local state = model:GetAttribute("State") or "Idle"
-	local prev = rig.lastState
-	rig.lastState = state
-	local class = model:GetAttribute("Class")
-	local weaponId = model:GetAttribute("WeaponId")
+	local prev = s.lastState
+	s.lastState = state
 
 	if state == "Blocking" then
-		AnimController.Hold(model, Animations.Slot(class, "Block", nil, weaponId))
+		AnimController.PlayHeld(model, "Block")
 	elseif state == "Parrying" then
-		AnimController.Hold(model, Animations.Shared.Parry)
+		AnimController.PlayHeld(model, "Parry")
 	elseif state == "Rolling" then
-		AnimController.Hold(model, Animations.Shared.Roll, CombatConfig.Dodge.Duration)
+		AnimController.PlayHeld(model, "Roll", CombatConfig.Dodge.Duration)
 	elseif state == "Stunned" then
 		if model:GetAttribute("StunReason") == "Parried" then
-			AnimController.Hold(model, Animations.Shared.Stagger)
+			AnimController.PlayHeld(model, "Stagger")
 		else
-			AnimController.Hold(model, Animations.Shared.Hitstun)
+			AnimController.PlayHeld(model, "Hitstun")
 		end
 	elseif state == "GuardBroken" then
-		AnimController.Hold(model, Animations.Shared.GuardBroken)
+		AnimController.PlayHeld(model, "GuardBroken")
 	elseif state == "Idle" then
-		-- An attack finishing returns to rest on its own; anything else is released now.
-		if prev ~= "Attacking" then
+		-- An attack or a one-shot finishes on its own; held states are released now.
+		if prev ~= "Attacking" and s.action == "held" then
 			AnimController.Release(model)
 		end
 	end
 end
 
 local function track(model: Model)
-	if rigs[model] and rigs[model].connected then
+	if states[model] and states[model].connected then
 		return
 	end
-	local rig = getRig(model)
-	rig.connected = true
+	model:WaitForChild("Torso", 10)
+	model:WaitForChild("HumanoidRootPart", 10)
+	if not model.Parent then
+		return
+	end
+	ClipPlayer.Reset(model) -- re-read the joints now that the rig is complete
+	states[model] = nil
+	local s = getState(model)
+	s.connected = true
+
 	model:GetAttributeChangedSignal("State"):Connect(function()
 		onStateChanged(model)
 	end)
@@ -237,6 +348,17 @@ local function track(model: Model)
 			onStateChanged(model)
 		end
 	end)
+	-- Equip / unequip (cosmetic; the server's cancel logic is separate).
+	model.ChildAdded:Connect(function(child)
+		if child:IsA("Tool") and s.action ~= "attack" then
+			AnimController.PlayOneShot(model, "Equip", child:GetAttribute("WeaponId"))
+		end
+	end)
+	model.ChildRemoved:Connect(function(child)
+		if child:IsA("Tool") and model.Parent and s.action ~= "attack" then
+			AnimController.PlayOneShot(model, "Unequip", child:GetAttribute("WeaponId"))
+		end
+	end)
 	-- Apply the state it already has (e.g. the Blocker NPC is Blocking from the start).
 	if (model:GetAttribute("State") or "Idle") ~= "Idle" then
 		onStateChanged(model)
@@ -244,12 +366,26 @@ local function track(model: Model)
 end
 
 function AnimController.Init()
-	local CollectionService = game:GetService("CollectionService")
 	for _, model in CollectionService:GetTagged("Fighter") do
 		task.spawn(track, model)
 	end
 	CollectionService:GetInstanceAddedSignal("Fighter"):Connect(function(model)
-		task.defer(track, model)
+		task.spawn(track, model)
+	end)
+
+	RunService.RenderStepped:Connect(function(dt)
+		local camera = workspace.CurrentCamera
+		local eye = camera and camera.CFrame.Position or Vector3.zero
+		for model, s in states do
+			if not model.Parent then
+				states[model] = nil
+				continue
+			end
+			if s.connected and s.root and (s.root.Position - eye).Magnitude < AnimController.MaxDistance then
+				updateLocomotion(s)
+			end
+		end
+		ClipPlayer.Step(dt)
 	end)
 end
 

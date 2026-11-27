@@ -1,5 +1,5 @@
 -- Placeholder feedback for every action: sounds, hit highlights, camera shake,
--- parry flash, critical windup glow, floating text. Swap the sound Ids for real ones later.
+-- parry flash, class-coloured critical particles, floating text. Swap the sound Ids for real ones later.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -26,7 +26,6 @@ local COLORS = {
 	Parried = Color3.fromRGB(255, 230, 120),
 	GuardBreak = Color3.fromRGB(255, 140, 30),
 	Dodged = Color3.fromRGB(255, 255, 255),
-	CritWindup = Color3.fromRGB(255, 90, 40),
 }
 
 local player = Players.LocalPlayer
@@ -131,6 +130,251 @@ local function involvesMe(a: Model?, b: Model?): boolean
 	return me ~= nil and (a == me or b == me)
 end
 
+---------------------------------------------------------------- critical particles
+-- During a critical's windup the weapon glows in its class colour: sparkles and glow particles
+-- from the blade, a beam and a trail from BladeBase to BladeTip (the attachments WeaponService
+-- puts on every handle; Fists use the right arm), a light and a faint body highlight. At the
+-- strike a burst of sparks, a flare and a shockwave ring go off at the blade. Everything is
+-- client-side, made for every fighter's critical (NPCs and your own predicted one), and cleaned
+-- up right after the strike or as soon as the attack is cancelled.
+
+Effects.CriticalColors = {
+	Light = Color3.fromRGB(70, 235, 255), -- cyan
+	Medium = Color3.fromRGB(255, 200, 60), -- gold
+	Heavy = Color3.fromRGB(255, 85, 30), -- red-orange
+	Fists = Color3.fromRGB(255, 255, 255), -- white
+}
+
+-- Built-in textures (content/textures/particles in the Roblox install).
+local TEX = {
+	Sparkles = "rbxasset://textures/particles/sparkles_main.dds",
+	Sparks = "rbxasset://textures/particles/fire_sparks_main.dds",
+	Glow = "rbxasset://textures/particles/forcefield_glow_main.dds",
+	Shockwave = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
+}
+
+local activeCriticals: { [Model]: () -> () } = {}
+
+local function numberSeq(a: number, b: number): NumberSequence
+	return NumberSequence.new(a, b)
+end
+
+-- The part to decorate and two attachments along the blade (or the fist).
+local function bladeOf(model: Model): (BasePart?, Attachment?, Attachment?, { Instance })
+	local temp = {}
+	local tool = model:FindFirstChildOfClass("Tool")
+	local handle = tool and tool:FindFirstChild("Handle") :: BasePart?
+	if handle then
+		local base = handle:FindFirstChild("BladeBase") :: Attachment?
+		local tip = handle:FindFirstChild("BladeTip") :: Attachment?
+		if base and tip then
+			return handle, base, tip, temp
+		end
+	end
+	local arm = model:FindFirstChild("Right Arm") :: BasePart?
+	if not arm then
+		return nil, nil, nil, temp
+	end
+	local base = Instance.new("Attachment")
+	base.Name = "CritFistBase"
+	base.Position = Vector3.new(0, 0.2, 0)
+	base.Parent = arm
+	local tip = Instance.new("Attachment")
+	tip.Name = "CritFistTip"
+	tip.Position = Vector3.new(0, -1.1, 0)
+	tip.Parent = arm
+	table.insert(temp, base)
+	table.insert(temp, tip)
+	return arm, base, tip, temp
+end
+
+local function burst(position: Vector3, color: Color3)
+	local holder = Instance.new("Attachment")
+	holder.WorldPosition = position
+	holder.Parent = workspace.Terrain
+	local colorSeq = ColorSequence.new(color)
+
+	local sparks = Instance.new("ParticleEmitter")
+	sparks.Texture = TEX.Sparks
+	sparks.Color = colorSeq
+	sparks.LightEmission = 1
+	sparks.Size = numberSeq(0.5, 0)
+	sparks.Lifetime = NumberRange.new(0.25, 0.45)
+	sparks.Speed = NumberRange.new(14, 26)
+	sparks.SpreadAngle = Vector2.new(180, 180)
+	sparks.Drag = 6
+	sparks.Rate = 0
+	sparks.Parent = holder
+	sparks:Emit(40)
+
+	local flare = Instance.new("ParticleEmitter")
+	flare.Texture = TEX.Glow
+	flare.Color = colorSeq
+	flare.LightEmission = 1
+	flare.Size = numberSeq(4, 0.5)
+	flare.Transparency = numberSeq(0.1, 1)
+	flare.Lifetime = NumberRange.new(0.25)
+	flare.Speed = NumberRange.new(0)
+	flare.Rate = 0
+	flare.Parent = holder
+	flare:Emit(3)
+
+	local ring = Instance.new("ParticleEmitter")
+	ring.Texture = TEX.Shockwave
+	ring.Color = colorSeq
+	ring.LightEmission = 1
+	ring.Size = numberSeq(0.5, 7)
+	ring.Transparency = numberSeq(0.2, 1)
+	ring.Lifetime = NumberRange.new(0.3)
+	ring.Speed = NumberRange.new(0)
+	ring.Rate = 0
+	ring.Parent = holder
+	ring:Emit(1)
+
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Brightness = 6
+	light.Range = 14
+	light.Parent = holder
+	TweenService:Create(light, TweenInfo.new(0.3), { Brightness = 0 }):Play()
+	Debris:AddItem(holder, 1)
+end
+
+-- Stops a running critical effect early (attack cancelled / rejected).
+function Effects.CancelCritical(model: Model)
+	local cancel = activeCriticals[model]
+	if cancel then
+		cancel()
+	end
+end
+
+function Effects.CriticalWindup(model: Model, info)
+	Effects.CancelCritical(model)
+	local part, base, tip, temp = bladeOf(model)
+	if not part or not base or not tip then
+		return
+	end
+	local unarmed = info.WeaponId == nil or info.WeaponId == ""
+	local color = Effects.CriticalColors[unarmed and "Fists" or info.Class] or Effects.CriticalColors.Fists
+	local colorSeq = ColorSequence.new(color)
+	local made: { Instance } = table.clone(temp)
+	local function add(inst: Instance, parent: Instance)
+		inst.Parent = parent
+		table.insert(made, inst)
+		return inst
+	end
+
+	local sparkles = Instance.new("ParticleEmitter")
+	sparkles.Name = "CritSparkles"
+	sparkles.Texture = TEX.Sparkles
+	sparkles.Color = colorSeq
+	sparkles.LightEmission = 1
+	sparkles.Size = numberSeq(0.8, 0)
+	sparkles.Transparency = numberSeq(0, 1)
+	sparkles.Lifetime = NumberRange.new(0.3, 0.55)
+	sparkles.Speed = NumberRange.new(1, 3)
+	sparkles.SpreadAngle = Vector2.new(180, 180)
+	sparkles.Rate = 110
+	add(sparkles, part)
+
+	local glow = Instance.new("ParticleEmitter")
+	glow.Name = "CritGlow"
+	glow.Texture = TEX.Glow
+	glow.Color = colorSeq
+	glow.LightEmission = 1
+	glow.Size = numberSeq(2.4, 0.6)
+	glow.Transparency = numberSeq(0.2, 1)
+	glow.Lifetime = NumberRange.new(0.2, 0.3)
+	glow.Speed = NumberRange.new(0)
+	glow.Rate = 45
+	glow.LockedToPart = true
+	add(glow, part)
+
+	local beam = Instance.new("Beam")
+	beam.Name = "CritBeam"
+	beam.Attachment0 = base
+	beam.Attachment1 = tip
+	beam.Color = colorSeq
+	beam.LightEmission = 1
+	beam.LightInfluence = 0
+	beam.Width0 = 0.8
+	beam.Width1 = 0.4
+	beam.FaceCamera = true
+	beam.Transparency = numberSeq(0.25, 0.4)
+	add(beam, part)
+
+	local trail = Instance.new("Trail")
+	trail.Name = "CritTrail"
+	trail.Attachment0 = base
+	trail.Attachment1 = tip
+	trail.Color = colorSeq
+	trail.LightEmission = 1
+	trail.LightInfluence = 0
+	trail.Lifetime = 0.2
+	trail.MinLength = 0
+	trail.Transparency = numberSeq(0.15, 1)
+	add(trail, part)
+
+	local light = Instance.new("PointLight")
+	light.Name = "CritLight"
+	light.Color = color
+	light.Brightness = 4
+	light.Range = 12
+	add(light, part)
+
+	local h = Effects.Highlight(model, color, info.Windup + 0.1, false)
+	h.FillTransparency = 0.7
+	table.insert(made, h)
+
+	local startedAt = os.clock()
+	local struck = false
+	local done = false
+	local conn: RBXScriptConnection
+	local function cleanup()
+		if done then
+			return
+		end
+		done = true
+		conn:Disconnect()
+		if activeCriticals[model] == cleanup then
+			activeCriticals[model] = nil
+		end
+		sparkles.Enabled = false
+		glow.Enabled = false
+		for _, inst in made do
+			if inst:IsA("Beam") or inst:IsA("PointLight") then
+				inst:Destroy()
+			else
+				Debris:AddItem(inst, 0.6)
+			end
+		end
+	end
+	activeCriticals[model] = cleanup
+
+	conn = RunService.Heartbeat:Connect(function()
+		local t = os.clock() - startedAt
+		if not model.Parent or not part.Parent then
+			cleanup()
+			return
+		end
+		-- Cancelled (stunned, parried, swapped): the server state left Attacking. Attributes arrive
+		-- late, so give it a moment before trusting them.
+		if t > 0.25 and model:GetAttribute("State") ~= "Attacking" and not struck then
+			cleanup()
+			return
+		end
+		if not struck and t >= info.Windup then
+			struck = true
+			burst((base.WorldPosition + tip.WorldPosition) / 2, color)
+			trail.Lifetime = 0.3
+			sparkles.Rate = 0
+		end
+		if t >= info.Windup + info.Active + 0.25 then
+			cleanup()
+		end
+	end)
+end
+
 -- An attack started (also called locally for your own predicted attacks).
 function Effects.OnAction(model: Model, info)
 	local root = rootOf(model)
@@ -138,9 +382,7 @@ function Effects.OnAction(model: Model, info)
 		return
 	end
 	if info.Kind == "Critical" then
-		-- Visible windup: orange glow for the whole windup.
-		local h = Effects.Highlight(model, COLORS.CritWindup, info.Windup, false)
-		h.FillTransparency = 0.6
+		Effects.CriticalWindup(model, info)
 		Effects.Sound("Windup", root.Position)
 	end
 	task.delay(info.Windup, function()

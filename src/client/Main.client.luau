@@ -43,6 +43,7 @@ Net.Remote("FX").OnClientEvent:Connect(function(event: string, ...)
 		local model = ...
 		if model then
 			AnimController.Stop(model)
+			Effects.CancelCritical(model)
 			if model == player.Character then
 				InputController.ResetBusy()
 			end
