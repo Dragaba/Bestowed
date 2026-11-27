@@ -4,3 +4,6 @@ Original files/
 *.rbxl.lock
 *.rbxlx.lock
 sourcemap.json
+
+# Place file built from game/ with `rojo build` (regenerate anytime)
+/game/Bestowed.rbxlx
