@@ -9,10 +9,10 @@ return {
 	Markers = {},
 	Keyframes = {
 		{ Time = 0, Poses = {
-			RootJoint = { Rot = { 6, 0, 18 }, Ease = "Quad.Out" },
+			RootJoint = { Rot = { 6, 0, 16 }, Ease = "Quad.Out" },
 			Neck = { Rot = { 8, 0, 10 }, Ease = "Quad.Out" },
 			["Right Shoulder"] = { Rot = { 26, 0, 20 }, Ease = "Quad.Out" },
-			["Left Shoulder"] = { Rot = { -4, 0, 6 }, Ease = "Quad.Out" },
+			["Left Shoulder"] = { Rot = { -6, 0, 6 }, Ease = "Quad.Out" },
 			RightGrip = { Rot = { 120, 0, 30 }, Ease = "Quad.Out" },
 		} },
 		{ Time = 0.2, Poses = {

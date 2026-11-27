@@ -11,11 +11,11 @@ return {
 		{ Time = 0, Poses = {
 			RootJoint = { Rot = { 20, 0, 11 }, Pos = { 0, 0, -0.34 }, Ease = "Sine.InOut" },
 			Neck = { Rot = { -16, 0, -4 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, 0, -36 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -10, -6, 6 }, Ease = "Sine.InOut" },
 			["Left Shoulder"] = { Rot = { -8, 0, -64 }, Ease = "Sine.InOut" },
 			["Right Hip"] = { Rot = { 0, 0, 68 }, Ease = "Sine.InOut" },
 			["Left Hip"] = { Rot = { 0, 0, 28 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, 112 }, Ease = "Sine.InOut" },
+			RightGrip = { Rot = { 0, 0, 10 }, Ease = "Sine.InOut" },
 		} },
 		{ Time = 0.12, Poses = {
 			RootJoint = { Rot = { 21, 0, 4 }, Pos = { 0, 0, -0.1 }, Ease = "Sine.InOut" },
@@ -24,11 +24,11 @@ return {
 		{ Time = 0.24, Poses = {
 			RootJoint = { Rot = { 20, 0, -3 }, Pos = { 0, 0, -0.34 }, Ease = "Sine.InOut" },
 			Neck = { Rot = { -16, 0, 4 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, 0, -8 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -10, -6, 38 }, Ease = "Sine.InOut" },
 			["Left Shoulder"] = { Rot = { -8, 0, 64 }, Ease = "Sine.InOut" },
 			["Right Hip"] = { Rot = { 0, 0, -28 }, Ease = "Sine.InOut" },
 			["Left Hip"] = { Rot = { 0, 0, -68 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, 96 }, Ease = "Sine.InOut" },
+			RightGrip = { Rot = { 0, 0, 10 }, Ease = "Sine.InOut" },
 		} },
 		{ Time = 0.36, Poses = {
 			RootJoint = { Rot = { 21, 0, 4 }, Pos = { 0, 0, -0.1 }, Ease = "Sine.InOut" },
@@ -37,11 +37,11 @@ return {
 		{ Time = 0.48, Poses = {
 			RootJoint = { Rot = { 20, 0, 11 }, Pos = { 0, 0, -0.34 }, Ease = "Sine.InOut" },
 			Neck = { Rot = { -16, 0, -4 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, 0, -36 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -10, -6, 6 }, Ease = "Sine.InOut" },
 			["Left Shoulder"] = { Rot = { -8, 0, -64 }, Ease = "Sine.InOut" },
 			["Right Hip"] = { Rot = { 0, 0, 68 }, Ease = "Sine.InOut" },
 			["Left Hip"] = { Rot = { 0, 0, 28 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, 112 }, Ease = "Sine.InOut" },
+			RightGrip = { Rot = { 0, 0, 10 }, Ease = "Sine.InOut" },
 		} },
 	},
 }

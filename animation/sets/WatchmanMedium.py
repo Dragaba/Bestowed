@@ -104,15 +104,15 @@ def build(kit):
                             rs=(4, 0, 168), grip=(0, 0, 70), ls=(20, 0, -150)),
                        legs(-4, 8, -14)), ease="Quint.In")
     # the chop: drop onto the front foot, blade swings down to point low
-    c.key(W + A, kit.merge(pose(root={"rot": (30, 0, 2), "pos": (0, -0.3, -0.22)}, neck=(-14, 0, 0),
-                                rs=(4, 0, 54), grip=(0, 0, 68), ls=(12, 0, -28)),
-                           legs(28, 24, 30)), ease="Quart.Out")
-    c.key(W + A + 0.10, kit.merge(pose(root={"rot": (31, 0, 2), "pos": (0, -0.31, -0.22)}, neck=(-15, 0, 0),
-                                       rs=(3, 0, 52), grip=(0, 0, 68), ls=(12, 0, -28)),
-                                  legs(28, 24, 31)), ease="Linear")
-    c.key(W + A + 0.26, kit.merge(pose(root={"rot": (28, 0, 2), "pos": (0, -0.28, -0.2)}, neck=(-14, 0, 0),
-                                       rs=(2, 0, 52), grip=(0, 0, 60), ls=(10, 0, -26)),
-                                  legs(28, 24, 28)), ease="Cubic.InOut")
+    c.key(W + A, kit.merge(pose(root={"rot": (22, 0, 2), "pos": (0, -0.3, -0.2)}, neck=(-12, 0, 0),
+                                rs=(4, 0, 68), grip=(0, 0, 62), ls=(12, 0, -28)),
+                           legs(28, 24, 22)), ease="Quart.Out")
+    c.key(W + A + 0.10, kit.merge(pose(root={"rot": (23, 0, 2), "pos": (0, -0.31, -0.2)}, neck=(-13, 0, 0),
+                                       rs=(3, 0, 66), grip=(0, 0, 62), ls=(12, 0, -28)),
+                                  legs(28, 24, 23)), ease="Linear")
+    c.key(W + A + 0.26, kit.merge(pose(root={"rot": (22, 0, 2), "pos": (0, -0.28, -0.18)}, neck=(-12, 0, 0),
+                                       rs=(2, 0, 66), grip=(0, 0, 58), ls=(10, 0, -26)),
+                                  legs(28, 24, 22)), ease="Cubic.InOut")
     c.key(W + A + R_FINAL, kit.merge(HOLD, {"RootJoint": {"rot": HOLD["RootJoint"], "pos": (0, 0, 0)}}, stance),
           ease="Linear")
     c.marker("WindupEnd", W).marker("StrikeEnd", W + A)
@@ -145,7 +145,7 @@ def build(kit):
 
     # ------------------------------------------------------------------ Equip: draw from the left hip, straight up
     c = kit.clip("Equip", duration=0.6, looped=False)
-    c.key(0.00, pose(root=(6, 0, 18), neck=(8, 0, 10), rs=(26, 0, 20), grip=(120, 0, 30), ls=(-4, 0, 6)),
+    c.key(0.00, pose(root=(6, 0, 16), neck=(8, 0, 10), rs=(26, 0, 20), grip=(120, 0, 30), ls=(-6, 0, 6)),
           ease="Quad.Out")
     # the draw: blade pulled out in one line, up in front of the chest
     c.key(0.20, pose(root=(2, 0, -2), neck=(2, 0, 4), rs=(-6, -20, 84), grip=(70, 0, 20), ls=(-6, 0, -12)),
@@ -160,6 +160,6 @@ def build(kit):
     c.key(0.00, HOLD, ease="Quad.InOut")
     c.key(0.14, pose(root=(0, 0, 6), neck=(-2, 0, 0), rs=(-6, -6, 72), grip=(0, 0, -6), ls=(-8, 0, -30)),
           ease="Quad.In")
-    c.key(0.36, pose(root=(6, 0, 18), neck=(8, 0, 10), rs=(26, 0, 20), grip=(120, 0, 30), ls=(-4, 0, 6)),
+    c.key(0.36, pose(root=(6, 0, 16), neck=(8, 0, 10), rs=(26, 0, 20), grip=(120, 0, 30), ls=(-6, 0, 6)),
           ease="Quad.Out")
     c.key(0.55, pose(root=(1, 0, 4), neck=(2, 0, 0), rs=(-3, 0, 0), grip=(0, 0, 0), ls=(-3, 0, 0)), ease="Linear")

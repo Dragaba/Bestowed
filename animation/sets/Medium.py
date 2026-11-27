@@ -18,7 +18,7 @@ TWO_HANDED = False
 HOLD = {
     "RootJoint": (2, 0, 14),
     "Neck": (0, 0, -12),
-    "Right Shoulder": (-8, 14, 38),
+    "Right Shoulder": (-8, 4, 38),
     "RightGrip": (0, 0, -20),
     "Left Shoulder": (-4, 0, 22),
 }
@@ -30,7 +30,7 @@ def build(kit):
     c.key(0.0, HOLD, ease="Sine.InOut")
     c.key(1.1, kit.merge(HOLD, {
         "RootJoint": (3, 0, 13),
-        "Right Shoulder": (-8, 13, 40),
+        "Right Shoulder": (-8, 3, 40),
         "RightGrip": (0, 0, -21),
         "Left Shoulder": (-4, 0, 24),
     }), ease="Sine.InOut")
@@ -60,7 +60,7 @@ def build(kit):
             "Right Hip": (0, 0, 48 * s + lean), "Left Hip": (0, 0, 48 * s - lean),
             "RootJoint": {"rot": (lean, 3 * s, -6 * s + 6), "pos": (0, 0, -0.14)},
             "Neck": (-lean + 4, 0, 4 * s - 6),
-            "Right Shoulder": (-10, 10, 18 - 12 * s),
+            "Right Shoulder": (-10, 4, 18 - 12 * s),
             "RightGrip": (0, 0, -52),
             "Left Shoulder": (-6, 0, -56 * s),
         }, ease="Sine.InOut")

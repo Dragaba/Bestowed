@@ -11,7 +11,7 @@ return {
 		{ Time = 0, Poses = {
 			RootJoint = { Rot = { 16, 3, 0 }, Pos = { 0, 0, -0.14 }, Ease = "Sine.InOut" },
 			Neck = { Rot = { -12, 0, -2 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -10, 10, 6 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -10, 4, 6 }, Ease = "Sine.InOut" },
 			["Left Shoulder"] = { Rot = { -6, 0, -56 }, Ease = "Sine.InOut" },
 			["Right Hip"] = { Rot = { 0, 0, 64 }, Ease = "Sine.InOut" },
 			["Left Hip"] = { Rot = { 0, 0, 32 }, Ease = "Sine.InOut" },
@@ -24,7 +24,7 @@ return {
 		{ Time = 0.25, Poses = {
 			RootJoint = { Rot = { 16, -3, 12 }, Pos = { 0, 0, -0.14 }, Ease = "Sine.InOut" },
 			Neck = { Rot = { -12, 0, -10 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -10, 10, 30 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -10, 4, 30 }, Ease = "Sine.InOut" },
 			["Left Shoulder"] = { Rot = { -6, 0, 56 }, Ease = "Sine.InOut" },
 			["Right Hip"] = { Rot = { 0, 0, -32 }, Ease = "Sine.InOut" },
 			["Left Hip"] = { Rot = { 0, 0, -64 }, Ease = "Sine.InOut" },
@@ -37,7 +37,7 @@ return {
 		{ Time = 0.5, Poses = {
 			RootJoint = { Rot = { 16, 3, 0 }, Pos = { 0, 0, -0.14 }, Ease = "Sine.InOut" },
 			Neck = { Rot = { -12, 0, -2 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -10, 10, 6 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -10, 4, 6 }, Ease = "Sine.InOut" },
 			["Left Shoulder"] = { Rot = { -6, 0, -56 }, Ease = "Sine.InOut" },
 			["Right Hip"] = { Rot = { 0, 0, 64 }, Ease = "Sine.InOut" },
 			["Left Hip"] = { Rot = { 0, 0, 32 }, Ease = "Sine.InOut" },

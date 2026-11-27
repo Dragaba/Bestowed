@@ -20,6 +20,7 @@ Server timing for the Light class (per weapon in attack_timings.json, scaled by 
 """
 
 import math
+import os
 
 import bpy
 
@@ -33,21 +34,71 @@ TURN = 12               # stance torso turn to the left (deg): sword shoulder le
 
 
 # --------------------------------------------------------------------------- pipeline workaround
-def _reset_pose_before_frame(*_):
-    """make_set's check pass leaves the last evaluated pose on every joint a clip does not key, so
-    previews and clipping checks of upper-body clips would show the previous clip's legs. Zero every
-    pose bone before each frame evaluation (keyed channels are then written by the action)."""
-    for ob in bpy.data.objects:
-        if ob.type == "ARMATURE" and ob.pose:
-            for pb in ob.pose.bones:
-                pb.rotation_euler = (0.0, 0.0, 0.0)
-                pb.location = (0.0, 0.0, 0.0)
+def _zero_pose(arm):
+    for pb in arm.pose.bones:
+        pb.rotation_euler = (0.0, 0.0, 0.0)
+        pb.location = (0.0, 0.0, 0.0)
 
 
-_reset_pose_before_frame.__name__ = "bestowed_reset_pose_before_frame"
-bpy.app.handlers.frame_change_pre[:] = [h for h in bpy.app.handlers.frame_change_pre
-                                        if getattr(h, "__name__", "") != _reset_pose_before_frame.__name__]
-bpy.app.handlers.frame_change_pre.append(_reset_pose_before_frame)
+def _print_yaw(arm, clip, kit_clip, sword, *_):
+    """Debug (BESTOWED_YAW=1): blade tip yaw (+ = left, from the hitbox origin) and blade pitch at key times."""
+    from mathutils import Vector
+    m = clip["markers"]
+    if "WindupEnd" not in m or sword is None:
+        return
+    w, s, d = m["WindupEnd"], m["StrikeEnd"], clip["duration"]
+    scene = bpy.context.scene
+    arm.animation_data.action = kit_clip.action
+    import build_rig
+    build_rig.set_pelvis_lock(arm, kit_clip.action)
+    tip = float(sword.get("tip", 3.0))
+    out = []
+    for label, t in (("0", 0), ("w/2", w / 2), ("W", w), ("mid", (w + s) / 2), ("S", s), ("S+", s + (d - s) * 0.4)):
+        f = t * 60
+        _zero_pose(arm)
+        scene.frame_set(int(f // 1), subframe=f % 1)
+        bpy.context.view_layer.update()
+        mw = sword.matrix_world
+        p_tip = mw @ Vector((0, 0, tip))
+        p_grip = mw @ Vector((0, 0, 0))
+        o = Vector((0, 0, 3.5))
+        v = p_tip - o
+        b = p_tip - p_grip
+        out.append("%s: tipyaw %+4.0f reach %.1f  blade yaw %+4.0f pitch %+3.0f" % (
+            label, math.degrees(math.atan2(v.x, -v.y)), (v.x ** 2 + v.y ** 2) ** 0.5,
+            math.degrees(math.atan2(b.x, -b.y)), math.degrees(math.atan2(b.z, (b.x ** 2 + b.y ** 2) ** 0.5))))
+    print("YAW %s | %s" % (clip["name"], " | ".join(out)))
+    arm.animation_data.action = None
+
+
+def _install_pose_reset():
+    """make_set leaves the last evaluated pose on every joint a clip does not key, so the clipping
+    checks and previews of an upper-body clip would show the previous clip's legs (this set keys
+    legs in Run / Walk / Idle). Zero the pose before each clip is checked and before each preview."""
+    import sys
+    import render_preview
+    if not getattr(render_preview.render_clip, "_zeroing", False):
+        orig = render_preview.render_clip
+
+        def render_clip(arm, action, *a, **k):
+            _zero_pose(arm)
+            return orig(arm, action, *a, **k)
+        render_clip._zeroing = True
+        render_preview.render_clip = render_clip
+    main = sys.modules.get("__main__")
+    chk = getattr(main, "check_clip", None)
+    if chk is not None and not getattr(chk, "_zeroing", False):
+        def check_clip(arm, *a, **k):
+            _zero_pose(arm)
+            out = chk(arm, *a, **k)
+            if os.environ.get("BESTOWED_YAW"):
+                _print_yaw(arm, *a)
+            return out
+        check_clip._zeroing = True
+        main.check_clip = check_clip
+
+
+_install_pose_reset()
 
 
 # --------------------------------------------------------------------------- helpers
@@ -56,8 +107,10 @@ def root(rot, dz=0.0, dy=0.0, dx=0.0):
     return {"rot": rot, "pos": (dx, dy, CROUCH + dz)}
 
 
-def pose(rt=None, neck=None, rs=None, grip=None, ls=None, hips=None):
-    """Build a pose. rt may be a rotation tuple (the crouch is added) or a full RootJoint dict."""
+def pose(rt=None, neck=None, rs=None, grip=None, ls=None, hips=None, stride=None):
+    """Build a pose. rt may be a rotation tuple (the crouch is added) or a full RootJoint dict.
+    stride=(front, back): legs spread so that, in the world, the right leg is `front` deg forward and the
+    left leg `back` deg back (the torso lean from rt is cancelled on the hips)."""
     p = {}
     if rt is not None:
         p["RootJoint"] = root(rt) if isinstance(rt, tuple) else rt
@@ -71,6 +124,12 @@ def pose(rt=None, neck=None, rs=None, grip=None, ls=None, hips=None):
         p["Left Shoulder"] = ls
     if hips is not None:
         p.update(hips)
+    if stride is not None:
+        rt_val = p.get("RootJoint")
+        lean = 0.0
+        if rt_val is not None:
+            lean = (rt_val["rot"] if isinstance(rt_val, dict) else rt_val)[0]
+        p.update(_hips(stride[0], stride[1], lean))
     return p
 
 
@@ -79,6 +138,7 @@ def hips(right_fwd, left_back, lean=0.0):
     return {"Right Hip": (0, 0, right_fwd + lean), "Left Hip": (0, 0, left_back - lean)}
 
 
+_hips = hips
 STANCE_HIPS = hips(18, 14, LEAN)
 STANCE_ROOT = (LEAN, 0, TURN)
 
@@ -140,7 +200,7 @@ def build(kit):
             "Neck": (0, 0, -TURN),
         }, ease="Sine.InOut")
 
-    # ------------------------------------------------------------------ Run: low sprint, dagger trailing back, off arm pumping
+    # ------------------------------------------------------------------ Run: low sprint, dagger carried low and forward, off arm pumping
     # Hold is off while running, so Run keys the whole body.
     c = kit.clip("Run", duration=0.48, looped=True)
     lean = 20
@@ -149,8 +209,8 @@ def build(kit):
             "Right Hip": (0, 0, 48 * s + lean), "Left Hip": (0, 0, 48 * s - lean),
             "RootJoint": {"rot": (lean, 0, 7 * s + 4), "pos": (0, 0, -0.34)},
             "Neck": (-lean + 4, 0, -4 * s),
-            "Right Shoulder": (-8, 0, -22 - 14 * s),
-            "RightGrip": (0, 0, 104 + 8 * s),
+            "Right Shoulder": (-10, -6, 22 - 16 * s),
+            "RightGrip": (0, 0, 10),
             "Left Shoulder": (-8, 0, -64 * s),
         }, ease="Sine.InOut")
     for t in (0.12, 0.36):
@@ -159,9 +219,9 @@ def build(kit):
 
     # ------------------------------------------------------------------ Block: crouched, dagger up and across, edge out
     c = kit.clip("Block", duration=1.4, looped=True)
-    guard = pose(rt=root((9, 0, 16), dz=-0.08), neck=(5, 0, -16),
+    guard = pose(rt=root((9, 0, 16), dz=0.0), neck=(5, 0, -16),
                  rs=(-2, 28, 80), grip=(32, 0, -16), ls=(-26, 0, 28))
-    guard_b = pose(rt=root((10, 0, 16), dz=-0.11), neck=(5, 0, -16),
+    guard_b = pose(rt=root((10, 0, 16), dz=0.015), neck=(5, 0, -16),
                    rs=(-2, 29, 82), grip=(32, 0, -14), ls=(-27, 0, 30))
     c.key(0.0, guard, ease="Sine.InOut")
     c.key(0.7, guard_b, ease="Sine.InOut")
