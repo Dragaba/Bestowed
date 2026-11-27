@@ -1,8 +1,0 @@
-{
-  "name": "Bestowed_Test_Game_v03",
-  "tree": {
-    "$className": "DataModel",
-    "ServerScriptService": {"$path": "src/ServerScriptService"},
-    "StarterPlayer": {"StarterPlayerScripts": {"$path": "src/StarterPlayer/StarterPlayerScripts"}}
-  }
-}
