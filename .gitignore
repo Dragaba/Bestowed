@@ -14,3 +14,11 @@ __pycache__/
 
 # Preview renders written by animation/make_set.py (regenerate any time)
 animation/previews/
+
+# review captures, too big for GitHub
+animation/review*/**/*.png
+animation/review*/**/*.jpg
+animation/review*/**/*.blend
+animation/review*/**/*.mp4
+animation/review*/**/*.zip
+animation/review*/**/*.csv

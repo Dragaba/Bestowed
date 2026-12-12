@@ -1,0 +1,66 @@
+{
+  "RecruitMedium/combo": {
+    "count": 173,
+    "seen": [
+      173,
+      173
+    ],
+    "wall": 7260
+  },
+  "RecruitMedium/critical": {
+    "count": 101,
+    "seen": [
+      101,
+      101
+    ],
+    "wall": 4241
+  },
+  "WatchmanMedium/combo": {
+    "count": 180,
+    "seen": [
+      180,
+      180
+    ],
+    "wall": 7558
+  },
+  "WatchmanMedium/critical": {
+    "count": 101,
+    "seen": [
+      101,
+      101
+    ],
+    "wall": 4244
+  },
+  "WayfarerMedium/combo": {
+    "count": 173,
+    "seen": [
+      173,
+      173
+    ],
+    "wall": 7255
+  },
+  "WayfarerMedium/critical": {
+    "count": 101,
+    "seen": [
+      101,
+      101
+    ],
+    "wall": 4246
+  },
+  "GildedRiftblade/combo": {
+    "count": 195,
+    "seen": [
+      195,
+      195
+    ],
+    "wall": 8185
+  },
+  "GildedRiftblade/critical": {
+    "count": 136,
+    "seen": [
+      136,
+      136
+    ],
+    "wall": 5702
+  }
+}

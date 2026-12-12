@@ -35,9 +35,11 @@ CombatConfig.Global = {
 
 -- Walk speed per combat state. Run is the sprint speed (hold LeftShift or double-tap W), only
 -- while Idle: attacking, blocking, parrying, rolling or being stunned stops the sprint.
+-- Crouch (toggle with C) caps the speed in every state. Sprint or Space stands you up.
 CombatConfig.Speeds = {
 	Idle = 16,
 	Run = 24,
+	Crouch = 8,
 	Attacking = 9,
 	Blocking = 8,
 	Parrying = 10,
@@ -109,11 +111,12 @@ CombatConfig.Classes = {
 			Knockback = 2,
 			FinalKnockback = 8,
 			Radius = 1.3,
+			-- Matches the Medium clips (WarriorCombo): diagonal cut, level backhand, overhand, front kick.
 			Paths = {
 				{ Type = "Sweep", From = -70, To = 70 },
 				{ Type = "Sweep", From = 70, To = -70 },
-				{ Type = "Sweep", From = -70, To = 70 },
 				{ Type = "Vertical", From = 80, To = -20 },
+				{ Type = "Thrust" },
 			},
 		},
 		Critical = {

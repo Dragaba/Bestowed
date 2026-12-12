@@ -1,0 +1,26 @@
+{
+  "set": "WayfarerMedium",
+  "clip": "M1_3",
+  "samples": 33,
+  "min_bbox_border": 0.12520474195480347,
+  "min_sole_z": [
+    -0.13834887742996216,
+    0.007354915142059326
+  ],
+  "rig": "R6",
+  "sword_parent": "RightGrip",
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        1.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        1.0
+      ]
+    ]
+  }
+}

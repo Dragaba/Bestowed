@@ -71,9 +71,10 @@ animation/       Blender pipeline (rig dump, build_rig, export_clips, render_pre
 
 1. Add a row to `WeaponData.Weapons` (and its id to `WeaponData.Order`). Pick a `Class` (`Light`,
    `Medium` or `Heavy`) and give it its own `Stats`:
-   `Stats = { Damage = 9, PostureDamage = 12, Speed = 1.0 }`
-   `Damage` and `PostureDamage` are for its M1 hits; `Speed` multiplies the class attack times
-   (below 1 is faster, above 1 is slower).
+   `Stats = { Damage = 9, PostureDamage = 12, WindupScale = 1.0 }`
+   `Damage` and `PostureDamage` are for its M1 hits; `WindupScale` multiplies the class M1 windup
+   only (below 1 is shorter, above 1 is longer). The swing and recovery run at the class speed.
+   The weapon uses its class's animations (`AnimationClips/<Class>`), so no clips are needed.
 2. Add its id to a loadout in `Loadouts.List`.
 
 No combat code changes.

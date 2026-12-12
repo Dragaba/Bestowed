@@ -1,0 +1,26 @@
+{
+  "set": "GildedRiftblade",
+  "clip": "M1_3",
+  "samples": 71,
+  "min_bbox_border": 0.14888644218444824,
+  "min_sole_z": [
+    -0.1700170338153839,
+    -0.17265231907367706
+  ],
+  "rig": "R6",
+  "sword_parent": "RightGrip",
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ]
+  }
+}

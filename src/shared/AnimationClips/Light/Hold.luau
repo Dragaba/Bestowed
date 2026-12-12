@@ -3,28 +3,31 @@
 return {
 	Name = "Hold",
 	Set = "Light",
-	Duration = 1.6,
+	Duration = 2.4,
 	Looped = true,
-	Joints = { "Neck", "Right Shoulder", "Left Shoulder", "RightGrip" },
+	Joints = { "RootJoint", "Neck", "Right Shoulder", "Left Shoulder", "RightGrip" },
 	Markers = {},
 	Keyframes = {
 		{ Time = 0, Poses = {
-			Neck = { Rot = { 0, 0, -12 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, -8, 40 }, Ease = "Sine.InOut" },
-			["Left Shoulder"] = { Rot = { -18, 0, -34 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, 6 }, Ease = "Sine.InOut" },
+			RootJoint = { Rot = { 1.056, -0.225, -11.998 }, Ease = "Sine.InOut" },
+			Neck = { Rot = { -0.888, 0.03, 8.76 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -17.109, -13.006, 36.173 }, Ease = "Sine.InOut" },
+			["Left Shoulder"] = { Rot = { -35.809, 21.054, -26.471 }, Ease = "Sine.InOut" },
+			RightGrip = { Rot = { -20.089, 0.821, -11.291 }, Ease = "Sine.InOut" },
 		} },
-		{ Time = 0.8, Poses = {
-			Neck = { Rot = { 1, 0, -12 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, -8, 43 }, Ease = "Sine.InOut" },
-			["Left Shoulder"] = { Rot = { -19, 0, -38 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, 8 }, Ease = "Sine.InOut" },
+		{ Time = 1.2, Poses = {
+			RootJoint = { Rot = { 1.514, -0.377, -13.995 }, Ease = "Sine.InOut" },
+			Neck = { Rot = { -1.284, 0.05, 10.22 }, Ease = "Sine.InOut" },
+			["Right Shoulder"] = { Rot = { -16.165, -14.15, 40.143 }, Ease = "Sine.InOut" },
+			["Left Shoulder"] = { Rot = { -39.212, 21.677, -24.356 }, Ease = "Sine.InOut" },
+			RightGrip = { Rot = { -15.678, 2.745, -5.487 }, Ease = "Sine.InOut" },
 		} },
-		{ Time = 1.6, Poses = {
-			Neck = { Rot = { 0, 0, -12 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, -8, 40 }, Ease = "Sine.InOut" },
-			["Left Shoulder"] = { Rot = { -18, 0, -34 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, 6 }, Ease = "Sine.InOut" },
+		{ Time = 2.4, Poses = {
+			RootJoint = { Rot = { 1.056, -0.225, -11.998 }, Ease = "Linear" },
+			Neck = { Rot = { -0.888, 0.03, 8.76 }, Ease = "Linear" },
+			["Right Shoulder"] = { Rot = { -17.109, -13.006, 36.173 }, Ease = "Linear" },
+			["Left Shoulder"] = { Rot = { -35.809, 21.054, -26.471 }, Ease = "Linear" },
+			RightGrip = { Rot = { -20.089, 0.821, -11.291 }, Ease = "Linear" },
 		} },
 	},
 }

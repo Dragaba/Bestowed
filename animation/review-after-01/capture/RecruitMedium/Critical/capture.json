@@ -1,0 +1,26 @@
+{
+  "set": "RecruitMedium",
+  "clip": "Critical",
+  "samples": 64,
+  "min_bbox_border": 0.22541594505310059,
+  "min_sole_z": [
+    -0.04821982979774475,
+    -0.03291023522615433
+  ],
+  "rig": "R6",
+  "sword_parent": "RightGrip",
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ]
+  }
+}

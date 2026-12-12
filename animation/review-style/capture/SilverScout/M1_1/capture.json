@@ -1,0 +1,26 @@
+{
+  "set": "SilverScout",
+  "clip": "M1_1",
+  "samples": 24,
+  "min_bbox_border": 0.16042035818099976,
+  "min_sole_z": [
+    3.68952751159668e-05,
+    3.546476364135742e-05
+  ],
+  "rig": "R6",
+  "sword_parent": "RightGrip",
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        1.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        1.0
+      ]
+    ]
+  }
+}

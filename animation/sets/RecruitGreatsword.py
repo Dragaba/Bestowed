@@ -1,3 +1,5 @@
+# Source of the Heavy class attacks, not a set of its own: build Heavy (make_set.py -- Heavy), which adopts
+# these clips. Building this file directly would add a per-weapon folder that overrides the class set.
 """RecruitGreatsword: straightforward, brutal chops (two-handed, 6.8-stud blade).
 
 Server timing (attack_timings.json): M1_1..M1_3 windup 0.38 active 0.15 recovery 0.22 (M1_3 recovery 0.60),
@@ -117,3 +119,17 @@ def build(kit):
     E.bake(kit, c, E.sheathe_waypoints(GUARD, T=0.85))
 
 PREVIEW = {}
+
+
+# ---------------------------------------------------------------------- reference style (Motion Reference revised)
+# Hold and the M1 chain come from the revised motion reference (animation/refstyle.py, "Greatsword3" table),
+# retimed onto this weapon's server phases. Two hands through the Heavy pose engine.
+import refstyle  # noqa: E402
+
+STYLE = {}
+_build_authored = build
+
+
+def build(kit):
+    _build_authored(kit)
+    refstyle.restyle(kit, "Greatsword3", [(W, A, R), (W, A, R), (W, A, R3)], STYLE, E=E)

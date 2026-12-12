@@ -1,6 +1,6 @@
 -- Turns (weapon, attack kind, combo index) into one concrete attack table.
 -- The class (Light / Medium / Heavy) supplies timings, knockback, radius, paths and the critical;
--- the weapon supplies M1 damage / posture damage / speed (Stats) and may override paths, critical,
+-- the weapon supplies M1 damage / posture damage / windup scale (Stats) and may override paths, critical,
 -- block reduction and reach. Used by the server to run attacks and by the client to time poses.
 local CombatConfig = require(script.Parent.CombatConfig)
 local WeaponData = require(script.Parent.WeaponData)
@@ -52,7 +52,7 @@ function WeaponClasses.BuildAttack(weaponId: string?, kind: string, index: numbe
 
 	local def, path, isFinal
 	local damage, postureDamage
-	local speed = 1
+	local windupScale = 1
 	if kind == "Critical" then
 		-- Criticals use their definition as-is (not scaled by the weapon's stats).
 		def = weapon.Critical or class.Critical
@@ -68,7 +68,8 @@ function WeaponClasses.BuildAttack(weaponId: string?, kind: string, index: numbe
 		isFinal = index >= def.Length
 		damage = stats.Damage
 		postureDamage = stats.PostureDamage
-		speed = stats.Speed
+		-- Only the windup changes per weapon; the swing and recovery keep the class speed.
+		windupScale = stats.WindupScale or 1
 	end
 
 	local reach, bladeStart
@@ -90,9 +91,9 @@ function WeaponClasses.BuildAttack(weaponId: string?, kind: string, index: numbe
 		Kind = kind,
 		Index = index,
 		IsFinal = isFinal,
-		Windup = def.Windup * speed,
-		Active = def.Active * speed,
-		Recovery = recovery * speed,
+		Windup = def.Windup * windupScale,
+		Active = def.Active,
+		Recovery = recovery,
 		Damage = damage,
 		PostureDamage = postureDamage,
 		Knockback = (kind == "M1" and isFinal) and def.FinalKnockback or def.Knockback,

@@ -1,10 +1,14 @@
 -- Every weapon as data. Adding a weapon = adding a row here (and to a loadout in Loadouts).
 --
 -- Class:      Light / Medium / Heavy. The class gives combo length, base timings, knockback, hitbox
---             radius, M1 swing paths, block reduction and the class critical attack (see CombatConfig).
--- Stats:      this weapon's own numbers: Damage and PostureDamage of its M1, and Speed, a multiplier on
---             the class M1 timings (< 1 faster, > 1 slower). Critical attacks use the class definition
---             as-is, so they are not scaled by Stats.
+--             radius, M1 swing paths, block reduction, the class critical attack (see CombatConfig)
+--             and every animation: all weapons of a class share the class clip set
+--             (src/shared/AnimationClips/<Class>). A weapon only gets its own clips if a folder named
+--             after its id is added there.
+-- Stats:      this weapon's own numbers: Damage and PostureDamage of its M1, and WindupScale, a multiplier
+--             on the class M1 windup only (< 1 shorter, > 1 longer). The swing and the recovery always
+--             run at the class speed. Critical attacks use the class definition as-is, so they are not
+--             scaled by Stats.
 -- Rarity:     display tag. "Legendary" weapons also carry a Legendary table (empty slot for later).
 -- Model:      file name in Sword_Collection_10_Optimized (FBX/GLB/Blender).
 -- MeshId:     "rbxassetid://..." once the mesh is imported. While empty, a placeholder blade Part is used.
@@ -39,7 +43,7 @@ WeaponData.Weapons = {
 		Class = "Light",
 		Rarity = "Common",
 		Unarmed = true,
-		Stats = { Damage = 4, PostureDamage = 6, Speed = 0.85 },
+		Stats = { Damage = 4, PostureDamage = 6, WindupScale = 0.85 },
 		Reach = 3.5,
 		BlockReduction = 0.5, -- fists block worse than daggers
 		M1Paths = {
@@ -72,7 +76,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://134783263308551",
 		Size = Vector3.new(1.0367, 3.42, 0.212),
 		GripCenter = 0.58,
-		Stats = { Damage = 6, PostureDamage = 8, Speed = 1.0 },
+		Stats = { Damage = 6, PostureDamage = 8, WindupScale = 1.0 },
 		PlaceholderColor = LIGHT_STEEL,
 	},
 	Needle = {
@@ -83,7 +87,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://131721908992041",
 		Size = Vector3.new(0.7964, 3.41, 0.1952),
 		GripCenter = 0.58,
-		Stats = { Damage = 5, PostureDamage = 6, Speed = 0.9 },
+		Stats = { Damage = 5, PostureDamage = 6, WindupScale = 0.9 },
 		PlaceholderColor = LIGHT_STEEL,
 	},
 	Swiftsilver = {
@@ -94,7 +98,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://125203547547883",
 		Size = Vector3.new(0.8691, 3.4509, 0.1952),
 		GripCenter = 0.5702,
-		Stats = { Damage = 7, PostureDamage = 9, Speed = 1.05 },
+		Stats = { Damage = 7, PostureDamage = 9, WindupScale = 1.05 },
 		PlaceholderColor = LIGHT_STEEL,
 	},
 	RecruitMedium = {
@@ -105,7 +109,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://134482414881974",
 		Size = Vector3.new(0.7971, 4.88, 0.1669),
 		GripCenter = 0.73,
-		Stats = { Damage = 9, PostureDamage = 12, Speed = 1.0 },
+		Stats = { Damage = 9, PostureDamage = 12, WindupScale = 1.0 },
 		PlaceholderColor = MEDIUM_STEEL,
 	},
 	WatchmanMedium = {
@@ -116,7 +120,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://120464701512962",
 		Size = Vector3.new(0.7982, 4.85, 0.2492),
 		GripCenter = 0.72,
-		Stats = { Damage = 8, PostureDamage = 15, Speed = 1.05 },
+		Stats = { Damage = 8, PostureDamage = 15, WindupScale = 1.05 },
 		PlaceholderColor = MEDIUM_STEEL,
 	},
 	WayfarerMedium = {
@@ -127,7 +131,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://121932524418016",
 		Size = Vector3.new(0.7971, 4.8154, 0.1669),
 		GripCenter = 0.7167,
-		Stats = { Damage = 10, PostureDamage = 11, Speed = 1.0 },
+		Stats = { Damage = 10, PostureDamage = 11, WindupScale = 1.0 },
 		PlaceholderColor = MEDIUM_STEEL,
 	},
 	RecruitGreatsword = {
@@ -138,7 +142,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://100649125876924",
 		Size = Vector3.new(1.6666, 6.8, 0.4044),
 		GripCenter = 1.1516,
-		Stats = { Damage = 15, PostureDamage = 20, Speed = 1.0 },
+		Stats = { Damage = 15, PostureDamage = 20, WindupScale = 1.0 },
 		PlaceholderColor = DARK_STEEL,
 	},
 	WatchmanGreatsword = {
@@ -149,7 +153,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://103752127711879",
 		Size = Vector3.new(1.695, 6.8, 0.6127),
 		GripCenter = 1.0927,
-		Stats = { Damage = 14, PostureDamage = 24, Speed = 1.05 },
+		Stats = { Damage = 14, PostureDamage = 24, WindupScale = 1.05 },
 		PlaceholderColor = DARK_STEEL,
 	},
 	WayfarerGreatsword = {
@@ -160,7 +164,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://96869963830881",
 		Size = Vector3.new(1.6885, 6.7982, 0.4097),
 		GripCenter = 1.1469,
-		Stats = { Damage = 16, PostureDamage = 18, Speed = 1.0 },
+		Stats = { Damage = 16, PostureDamage = 18, WindupScale = 1.0 },
 		PlaceholderColor = DARK_STEEL,
 	},
 	GildedRiftblade = {
@@ -171,7 +175,7 @@ WeaponData.Weapons = {
 		MeshId = "rbxassetid://94494614477869",
 		Size = Vector3.new(2.333, 7.3632, 0.37),
 		GripCenter = 1.65,
-		Stats = { Damage = 17, PostureDamage = 22, Speed = 1.0 },
+		Stats = { Damage = 17, PostureDamage = 22, WindupScale = 1.0 },
 		PlaceholderColor = Color3.fromRGB(230, 190, 90),
 		-- Slot for the legendary effect or stat bonus. Nothing reads these yet.
 		Legendary = {

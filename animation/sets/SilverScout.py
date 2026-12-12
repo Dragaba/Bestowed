@@ -1,3 +1,5 @@
+# Source of the Light class attacks, not a set of its own: build Light (make_set.py -- Light), which adopts
+# these clips. Building this file directly would add a per-weapon folder that overrides the class set.
 """SilverScout: classic dagger. Quick, tight slashes at chest height, a stabbing third hit, a lunging finisher.
 
 Server timing (attack_timings.json, weapon Speed 1.0):
@@ -141,3 +143,17 @@ def build(kit):
 
 
 PREVIEW = {}
+
+
+# ---------------------------------------------------------------------- reference style (Motion Reference revised)
+# Hold and the M1 chain come from the revised motion reference (animation/refstyle.py, "Dagger" table),
+# retimed onto this weapon's server phases. The reference dagger as authored.
+import refstyle  # noqa: E402
+
+STYLE = {}
+_build_authored = build
+
+
+def build(kit):
+    _build_authored(kit)
+    refstyle.restyle(kit, "Dagger", [(W, A, R)] * 3 + [(W, A, RF)], STYLE)

@@ -1,0 +1,111 @@
+set	clip	preview_equipment	author_fps	duration_s	first_frame	last_integer_frame	exact_end_frame	loop	keyed_joints
+Default	Fall	unarmed	60	0.8	0	48	48	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+Default	Idle	unarmed	60	2.4	0	144	144	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+Default	Jump	unarmed	60	0.35	0	21	21	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+Default	Run	unarmed	60	0.5	0	30	30	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+Default	Walk	unarmed	60	0.72	0	43	43.2	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+Fists	Block	unarmed	60	1.6	0	96	96	true	RootJoint | Neck | Right Shoulder | Left Shoulder
+Fists	Critical	unarmed	60	0.82	0	49	49.2	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+Fists	M1_1	unarmed	60	0.315	0	18	18.9	false	RootJoint | Neck | Right Shoulder | Left Shoulder
+Fists	M1_2	unarmed	60	0.315	0	18	18.9	false	RootJoint | Neck | Right Shoulder | Left Shoulder
+Fists	M1_3	unarmed	60	0.315	0	18	18.9	false	RootJoint | Neck | Right Shoulder | Left Shoulder
+Fists	M1_4	unarmed	60	0.511	0	30	30.66	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip
+GildedRiftblade	Critical	10_Gilded_Riftblade	60	1.65	0	99	99	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+GildedRiftblade	Equip	10_Gilded_Riftblade	60	1.05	0	63	63	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+GildedRiftblade	Hold	10_Gilded_Riftblade	60	3	0	180	180	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+GildedRiftblade	M1_1	10_Gilded_Riftblade	60	0.75	0	45	45	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+GildedRiftblade	M1_2	10_Gilded_Riftblade	60	0.75	0	45	45	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+GildedRiftblade	M1_3	10_Gilded_Riftblade	60	1.13	0	67	67.8	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+GildedRiftblade	Unequip	10_Gilded_Riftblade	60	0.95	0	57	57	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Heavy	Block	07_Recruit_Greatsword	60	1.6	0	96	96	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Heavy	Hold	07_Recruit_Greatsword	60	2.6	0	156	156	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+Heavy	Idle	07_Recruit_Greatsword	60	2.8	0	168	168	true	RootJoint | Right Hip | Left Hip
+Heavy	Run	07_Recruit_Greatsword	60	0.54	0	32	32.4	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Heavy	Walk	07_Recruit_Greatsword	60	0.84	0	50	50.4	true	RootJoint | Right Hip | Left Hip
+Light	Block	01_Silver_Scout	60	1.4	0	84	84	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Light	Hold	01_Silver_Scout	60	1.6	0	96	96	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+Light	Idle	01_Silver_Scout	60	1.6	0	96	96	true	RootJoint | Neck | Right Hip | Left Hip
+Light	Run	01_Silver_Scout	60	0.48	0	28	28.8	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Light	Walk	01_Silver_Scout	60	0.64	0	38	38.4	true	RootJoint | Neck | Right Hip | Left Hip
+Medium	Block	05_Watchman_Medium	60	1.6	0	96	96	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Medium	Hold	05_Watchman_Medium	60	2.2	0	132	132	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Medium	Idle	05_Watchman_Medium	60	2.2	0	132	132	true	RootJoint | Right Hip | Left Hip
+Medium	Run	05_Watchman_Medium	60	0.5	0	30	30	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Medium	Walk	05_Watchman_Medium	60	0.72	0	43	43.2	true	RootJoint | Right Hip | Left Hip
+Needle	Critical	02_Needle	60	0.7	0	42	42	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Needle	Equip	02_Needle	60	0.46	0	27	27.6	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Needle	Hold	02_Needle	60	1.4	0	84	84	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+Needle	M1_1	02_Needle	60	0.333	0	19	19.98	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Needle	M1_2	02_Needle	60	0.333	0	19	19.98	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Needle	M1_3	02_Needle	60	0.333	0	19	19.98	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Needle	M1_4	02_Needle	60	0.54	0	32	32.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Needle	Unequip	02_Needle	60	0.44	0	26	26.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitGreatsword	Critical	07_Recruit_Greatsword	60	1.65	0	99	99	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+RecruitGreatsword	Equip	07_Recruit_Greatsword	60	0.95	0	57	57	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitGreatsword	Hold	07_Recruit_Greatsword	60	2.4	0	144	144	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitGreatsword	M1_1	07_Recruit_Greatsword	60	0.75	0	45	45	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitGreatsword	M1_2	07_Recruit_Greatsword	60	0.75	0	45	45	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitGreatsword	M1_3	07_Recruit_Greatsword	60	1.13	0	67	67.8	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+RecruitGreatsword	Unequip	07_Recruit_Greatsword	60	0.85	0	51	51	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	Block	04_Recruit_Medium	60	1.6	0	96	96	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	Critical	04_Recruit_Medium	60	1.05	0	63	63	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+RecruitMedium	Equip	04_Recruit_Medium	60	0.55	0	33	33	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	Hold	04_Recruit_Medium	60	2	0	120	120	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	M1_1	04_Recruit_Medium	60	0.49	0	29	29.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	M1_2	04_Recruit_Medium	60	0.49	0	29	29.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	M1_3	04_Recruit_Medium	60	0.49	0	29	29.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	M1_4	04_Recruit_Medium	60	0.79	0	47	47.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+RecruitMedium	Run	04_Recruit_Medium	60	0.5	0	30	30	true	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+RecruitMedium	Unequip	04_Recruit_Medium	60	0.5	0	30	30	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+RecruitMedium	Walk	04_Recruit_Medium	60	0.72	0	43	43.2	true	RootJoint | Right Hip | Left Hip
+Shared	GuardBroken	04_Recruit_Medium	60	1.5	0	90	90	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Shared	Hitstun	04_Recruit_Medium	60	0.4	0	24	24	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Shared	Parry	04_Recruit_Medium	60	0.34	0	20	20.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Shared	Roll	04_Recruit_Medium	60	0.4	0	24	24	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Shared	Stagger	04_Recruit_Medium	60	0.8	0	48	48	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+SilverScout	Critical	01_Silver_Scout	60	0.7	0	42	42	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+SilverScout	Equip	01_Silver_Scout	60	0.45	0	27	27	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+SilverScout	Hold	01_Silver_Scout	60	1.6	0	96	96	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+SilverScout	M1_1	01_Silver_Scout	60	0.37	0	22	22.2	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+SilverScout	M1_2	01_Silver_Scout	60	0.37	0	22	22.2	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+SilverScout	M1_3	01_Silver_Scout	60	0.37	0	22	22.2	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+SilverScout	M1_4	01_Silver_Scout	60	0.6	0	36	36	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+SilverScout	Unequip	01_Silver_Scout	60	0.42	0	25	25.2	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Swiftsilver	Critical	03_Swiftsilver	60	0.7	0	42	42	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Swiftsilver	Equip	03_Swiftsilver	60	0.5	0	30	30	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Swiftsilver	Hold	03_Swiftsilver	60	1.8	0	108	108	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+Swiftsilver	M1_1	03_Swiftsilver	60	0.389	0	23	23.34	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Swiftsilver	M1_2	03_Swiftsilver	60	0.389	0	23	23.34	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+Swiftsilver	M1_3	03_Swiftsilver	60	0.389	0	23	23.34	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Swiftsilver	M1_4	03_Swiftsilver	60	0.631	0	37	37.86	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+Swiftsilver	Unequip	03_Swiftsilver	60	0.48	0	28	28.8	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanGreatsword	Critical	08_Watchman_Greatsword	60	1.7325	0	103	103.95	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WatchmanGreatsword	Equip	08_Watchman_Greatsword	60	1.1	0	66	66	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanGreatsword	Hold	08_Watchman_Greatsword	60	2.8	0	168	168	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanGreatsword	M1_1	08_Watchman_Greatsword	60	0.7875	0	47	47.25	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanGreatsword	M1_2	08_Watchman_Greatsword	60	0.7875	0	47	47.25	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanGreatsword	M1_3	08_Watchman_Greatsword	60	1.1865	0	71	71.19	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WatchmanGreatsword	Unequip	08_Watchman_Greatsword	60	1	0	60	60	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanMedium	Critical	05_Watchman_Medium	60	1.05	0	63	63	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WatchmanMedium	Equip	05_Watchman_Medium	60	0.6	0	36	36	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanMedium	Hold	05_Watchman_Medium	60	2.4	0	144	144	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanMedium	M1_1	05_Watchman_Medium	60	0.515	0	30	30.9	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanMedium	M1_2	05_Watchman_Medium	60	0.515	0	30	30.9	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanMedium	M1_3	05_Watchman_Medium	60	0.515	0	30	30.9	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WatchmanMedium	M1_4	05_Watchman_Medium	60	0.83	0	49	49.8	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WatchmanMedium	Unequip	05_Watchman_Medium	60	0.55	0	33	33	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerGreatsword	Critical	09_Wayfarer_Greatsword	60	1.65	0	99	99	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WayfarerGreatsword	Equip	09_Wayfarer_Greatsword	60	0.95	0	57	57	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerGreatsword	Hold	09_Wayfarer_Greatsword	60	2.4	0	144	144	true	Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerGreatsword	M1_1	09_Wayfarer_Greatsword	60	0.75	0	45	45	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WayfarerGreatsword	M1_2	09_Wayfarer_Greatsword	60	0.75	0	45	45	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WayfarerGreatsword	M1_3	09_Wayfarer_Greatsword	60	1.13	0	67	67.8	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WayfarerGreatsword	Unequip	09_Wayfarer_Greatsword	60	0.8	0	48	48	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerMedium	Critical	06_Wayfarer_Medium	60	1.05	0	63	63	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WayfarerMedium	Equip	06_Wayfarer_Medium	60	0.62	0	37	37.2	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerMedium	Hold	06_Wayfarer_Medium	60	2	0	120	120	true	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerMedium	M1_1	06_Wayfarer_Medium	60	0.49	0	29	29.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerMedium	M1_2	06_Wayfarer_Medium	60	0.49	0	29	29.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerMedium	M1_3	06_Wayfarer_Medium	60	0.49	0	29	29.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip
+WayfarerMedium	M1_4	06_Wayfarer_Medium	60	0.79	0	47	47.4	false	RootJoint | Neck | Right Shoulder | Left Shoulder | Right Hip | Left Hip | RightGrip
+WayfarerMedium	Unequip	06_Wayfarer_Medium	60	0.55	0	33	33	false	RootJoint | Neck | Right Shoulder | Left Shoulder | RightGrip

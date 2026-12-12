@@ -1,6 +1,6 @@
 -- Drives the clip player for every fighter on this client (players and NPCs; nothing replicates).
---   * Locomotion: Idle / Walk / Run / Jump / Fall from the character's velocity, floor and the
---     server's "Sprinting" attribute. Sheathed or unarmed: the Default set. Weapon out: that
+--   * Locomotion: Idle / Walk / Run / Jump / Fall / Crouch / CrouchWalk from the character's
+--     velocity, floor and the server's "Sprinting" and "Crouching" attributes. Sheathed or unarmed: the Default set. Weapon out: that
 --     weapon's set chain (weapon -> class -> Default).
 --   * Hold: the weapon stance ("Hold") while a Tool is equipped, except while running.
 --   * Actions: attacks (from Action events, time-warped to the server timing), Equip / Unequip
@@ -27,6 +27,7 @@ local AnimController = {}
 -- Reference speeds the Walk / Run clips are authored for (playback scales with the real speed).
 AnimController.WalkReference = CombatConfig.Speeds.Idle
 AnimController.RunReference = CombatConfig.Speeds.Run
+AnimController.CrouchReference = CombatConfig.Speeds.Crouch
 AnimController.MaxDistance = 250 -- fighters further than this from the camera are not animated
 
 local states: { [Model]: any } = setmetatable({}, { __mode = "k" }) :: any
@@ -239,8 +240,14 @@ local function updateLocomotion(s)
 		s.airSince = nil
 	end
 	local name
-	if s.airSince and os.clock() - s.airSince > 0.1 then
+	-- A real jump (fast upward) plays Jump at once: the rise only lasts ~0.25 s. Other air time
+	-- (stepping off a ledge, small bumps) waits 0.1 s so the legs don't flicker into Fall.
+	if s.airSince and velocity.Y > 8 then
+		name = "Jump"
+	elseif s.airSince and os.clock() - s.airSince > 0.1 then
 		name = velocity.Y > 1 and "Jump" or "Fall"
+	elseif model:GetAttribute("Crouching") then
+		name = speed < 0.75 and "Crouch" or "CrouchWalk"
 	elseif speed < 0.75 then
 		name = "Idle"
 	elseif model:GetAttribute("Sprinting") and speed > (AnimController.WalkReference + AnimController.RunReference) / 2 then
@@ -252,14 +259,19 @@ local function updateLocomotion(s)
 	local airborne = name == "Jump" or name == "Fall"
 	local chain = airborne and ClipLibrary.Chain(weaponId) or ClipLibrary.LocomotionChain(weaponId, drawn)
 	local clip = ClipLibrary.Find(chain, name)
+	if not clip and (name == "Crouch" or name == "CrouchWalk") then
+		name = name == "Crouch" and "Idle" or "Walk" -- no crouch clip in this chain: stand
+		clip = ClipLibrary.Find(chain, name)
+	end
 	if not clip and airborne then
 		clip = ClipLibrary.Find(ClipLibrary.LocomotionChain(weaponId, drawn), "Idle")
 	end
 	local current = ClipPlayer.Current(model, L.Locomotion)
 	if clip and (not current or current.clip ~= clip) then
 		local start = 0
-		-- Walk <-> Run keep the step phase so the feet don't jump.
-		if current and current.clip.Looped and clip.Looped and (name == "Walk" or name == "Run") then
+		-- Walk <-> Run <-> CrouchWalk keep the step phase so the feet don't jump.
+		local stepping = name == "Walk" or name == "Run" or name == "CrouchWalk"
+		if current and current.clip.Looped and clip.Looped and stepping then
 			local phase = ((current.start + current.elapsed) % current.clip.Duration) / current.clip.Duration
 			start = phase * clip.Duration
 		end
@@ -277,6 +289,8 @@ local function updateLocomotion(s)
 			current.speed = math.clamp(speed / AnimController.WalkReference, 0.4, 1.6)
 		elseif name == "Run" then
 			current.speed = math.clamp(speed / AnimController.RunReference, 0.6, 1.5)
+		elseif name == "CrouchWalk" then
+			current.speed = math.clamp(speed / AnimController.CrouchReference, 0.4, 1.6)
 		else
 			current.speed = 1
 		end

@@ -6,6 +6,7 @@
 -- M1: left click (hold to keep swinging) · R: critical · F: tap = parry, hold = block · Q: dodge roll
 -- LeftShift (hold) or double-tap W (hold W): sprint. The server decides the speed; sprinting pauses
 -- during any action and resumes while the key is still held.
+-- C: crouch toggle (slower, no jump). Space or sprint stands you up.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -234,6 +235,16 @@ local function updateSprint(force: boolean?)
 	end
 end
 
+---------------------------------------------------------------- crouch
+
+-- C toggles crouch; Space stands back up. The server owns the state ("Crouching" attribute).
+local function setCrouch(on: boolean)
+	local character = getCharacter()
+	if character and (character:GetAttribute("Crouching") == true) ~= on then
+		send("Crouch", { On = on })
+	end
+end
+
 function InputController.Init()
 	inputRemote = Net.Remote("Input")
 
@@ -250,9 +261,14 @@ function InputController.Init()
 			blockStart()
 		elseif input.KeyCode == Enum.KeyCode.Q then
 			tryDodge()
+		elseif input.KeyCode == Enum.KeyCode.C then
+			local character = getCharacter()
+			setCrouch(not (character and character:GetAttribute("Crouching") == true))
+		elseif input.KeyCode == Enum.KeyCode.Space then
+			setCrouch(false)
 		elseif input.KeyCode == Enum.KeyCode.LeftShift then
 			shiftHeld = true
-			updateSprint()
+			updateSprint(true) -- always sent: it also stands a crouching fighter up
 		elseif input.KeyCode == Enum.KeyCode.W then
 			local t = os.clock()
 			if t - lastWPress < DOUBLE_TAP then

@@ -3,31 +3,24 @@
 return {
 	Name = "Hold",
 	Set = "Medium",
-	Duration = 2.2,
+	Duration = 2,
 	Looped = true,
 	Joints = { "RootJoint", "Neck", "Right Shoulder", "Left Shoulder", "RightGrip" },
 	Markers = {},
 	Keyframes = {
 		{ Time = 0, Poses = {
-			RootJoint = { Rot = { 2, 0, 14 }, Ease = "Sine.InOut" },
-			Neck = { Rot = { 0, 0, -12 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, 4, 38 }, Ease = "Sine.InOut" },
-			["Left Shoulder"] = { Rot = { -4, 0, 22 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, -20 }, Ease = "Sine.InOut" },
+			RootJoint = { Rot = { 2, -1, 5 }, Pos = { 0, 0, -0.045 }, Ease = "Linear" },
+			Neck = { Rot = { -1, 0, -4 }, Ease = "Linear" },
+			["Right Shoulder"] = { Rot = { 54.861, 47.517, 41.566 }, Ease = "Linear" },
+			["Left Shoulder"] = { Rot = { 66.726, -18.245, -12.753 }, Ease = "Linear" },
+			RightGrip = { Rot = { -8.754, 170.557, -8.938 }, Ease = "Linear" },
 		} },
-		{ Time = 1.1, Poses = {
-			RootJoint = { Rot = { 3, 0, 13 }, Ease = "Sine.InOut" },
-			Neck = { Rot = { 0, 0, -12 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, 3, 40 }, Ease = "Sine.InOut" },
-			["Left Shoulder"] = { Rot = { -4, 0, 24 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, -21 }, Ease = "Sine.InOut" },
-		} },
-		{ Time = 2.2, Poses = {
-			RootJoint = { Rot = { 2, 0, 14 }, Ease = "Sine.InOut" },
-			Neck = { Rot = { 0, 0, -12 }, Ease = "Sine.InOut" },
-			["Right Shoulder"] = { Rot = { -8, 4, 38 }, Ease = "Sine.InOut" },
-			["Left Shoulder"] = { Rot = { -4, 0, 22 }, Ease = "Sine.InOut" },
-			RightGrip = { Rot = { 0, 0, -20 }, Ease = "Sine.InOut" },
+		{ Time = 2, Poses = {
+			RootJoint = { Rot = { 2, -1, 5 }, Pos = { 0, 0, -0.045 }, Ease = "Linear" },
+			Neck = { Rot = { -1, 0, -4 }, Ease = "Linear" },
+			["Right Shoulder"] = { Rot = { 54.861, 47.517, 41.566 }, Ease = "Linear" },
+			["Left Shoulder"] = { Rot = { 66.726, -18.245, -12.753 }, Ease = "Linear" },
+			RightGrip = { Rot = { -8.754, 170.557, -8.938 }, Ease = "Linear" },
 		} },
 	},
 }

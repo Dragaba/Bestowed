@@ -87,3 +87,15 @@ def build(kit):
             "Right Hip": (-6, 0, 18 + 6 * k), "Left Hip": (-6, 0, 10 - 6 * k),
             "RootJoint": (-4, 0, 0), "Neck": (-10, 0, 0),
         }, ease="Sine.InOut")
+
+
+# ---------------------------------------------------------------------- reference style (Motion Reference revised)
+# Walk, Run, Jump and Fall re-authored from the reference's movement shots (animation/refstyle.py). Unarmed: legs, torso and both arms.
+import refstyle  # noqa: E402
+
+_build_authored = build
+
+
+def build(kit):
+    _build_authored(kit)
+    refstyle.restyle_move(kit, ("Walk", "Run", "Jump", "Fall"), with_arms=True, keep_stance=False)

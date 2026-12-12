@@ -1,0 +1,26 @@
+{
+  "set": "WatchmanMedium",
+  "clip": "M1_3",
+  "samples": 34,
+  "min_bbox_border": 0.13613593578338623,
+  "min_sole_z": [
+    -0.07682734727859497,
+    -0.10968929529190063
+  ],
+  "rig": "R6",
+  "sword_parent": "RightGrip",
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        1.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        1.0
+      ]
+    ]
+  }
+}

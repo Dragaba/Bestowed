@@ -1,0 +1,42 @@
+{
+  "RecruitMedium/combo": {
+    "count": 173,
+    "seen": [
+      173,
+      173
+    ],
+    "wall": 7263
+  },
+  "RecruitMedium/critical": {
+    "count": 101,
+    "seen": [
+      101,
+      101
+    ],
+    "wall": 4253
+  },
+  "WatchmanMedium/combo": {
+    "count": 180,
+    "seen": [
+      180,
+      180
+    ],
+    "wall": 7563
+  },
+  "WayfarerMedium/combo": {
+    "count": 173,
+    "seen": [
+      173,
+      173
+    ],
+    "wall": 7262
+  },
+  "GildedRiftblade/combo": {
+    "count": 195,
+    "seen": [
+      195,
+      195
+    ],
+    "wall": 8187
+  }
+}

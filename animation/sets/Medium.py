@@ -1,9 +1,10 @@
-"""Medium: class set shared by every one-handed sword (balanced swordsman).
+"""Medium: the one clip set every Medium sword plays (weapons differ only in stats and windup length).
 
-Fallback for any Medium weapon without its own clip (WatchmanMedium / WayfarerMedium / RecruitMedium
-define their own attacks, Hold, Equip, Unequip). It supplies the stance and the moving parts:
-
-  Hold   middle guard: blade up and angled at the target, sword elbow bent, off hand back for balance
+  M1_1..M1_4  the WarriorCombo reference frame for frame (two hands): diagonal cut, level backhand,
+              overhand, front kick (see build() at the end)
+  Critical / Equip / Unequip  authored in RecruitMedium.py
+  Hold   the WarriorCombo guard (frame 0): two hands, blade raised on the right
+  (The HOLD below is the old one-handed guard; build() replaces the clip.)
   Idle   (weapon out) staggered, grounded stance: sword foot forward, legs only; Hold owns the arms
   Walk   composed stalking step, torso counter-twisting against the stride (legs + torso only)
   Run    sword carried high at the side with blade up, pumping with the stride (whole body)
@@ -79,3 +80,43 @@ def build(kit):
     }
     c.key(0.0, guard, ease="Sine.InOut")
     c.key(0.8, kit.merge(guard, {"RootJoint": (7, 0, 8), "Right Shoulder": (-4, 38, 98)}), ease="Sine.InOut")
+
+
+# ---------------------------------------------------------------------- reference style (Motion Reference revised)
+# Walk and Run legs and torso re-authored from the reference's movement shots (animation/refstyle.py). The class stance and the carried-sword arms are kept.
+import refstyle  # noqa: E402
+
+_build_authored = build
+
+
+def build(kit):
+    _build_authored(kit)
+    refstyle.restyle_move(kit, ("Walk", "Run"))
+    # One set per weapon type: every Medium weapon plays these clips.
+    import classsets
+    # Critical, Equip and Unequip are authored in RecruitMedium.py (not built as a set of its own).
+    classsets.adopt(kit, classsets.set_module("RecruitMedium"), ("Critical", "Equip", "Unequip"))
+    # Hold and the M1 chain are the approved WarriorCombo, frame for frame
+    # (animation/sets/WarriorCombo.py, preview in animation/previews/WarriorSlash/).
+    combo = classsets.load_action(COMBO_BLEND, COMBO_ACTION)
+    for name, first, last, windup_end, strike_end in COMBO:
+        classsets.bake_action(kit, combo, name, first, last,
+                              {"WindupEnd": windup_end, "StrikeEnd": strike_end})
+    # Hold is the guard the combo starts and ends in (frame 0); the legs stay with Idle / Walk.
+    refstyle._drop(kit, {"Hold"})
+    kit.clip("Hold", 2.0, True).key(0.0, classsets.sample(combo, 0, HOLD_JOINTS), ease="Linear")
+    bpy.data.actions.remove(combo)
+
+
+# WarriorCombo at 60 fps: 1 diagonal cut, 2 level backhand, 3 overhand, 4 front kick.
+# (clip, first frame, last frame, WindupEnd frame, StrikeEnd frame). Each clip starts where the
+# previous one ends, so a chained combo plays the reference without a seam.
+COMBO_BLEND, COMBO_ACTION = "WarriorCombo", "Three cuts and a front kick"
+COMBO = [
+    ("M1_1", 0, 66, 37, 52),
+    ("M1_2", 66, 122, 88, 107),
+    ("M1_3", 122, 179, 148, 173),
+    ("M1_4", 179, 266, 213, 228),
+]
+HOLD_JOINTS = ("RootJoint", "Neck", "Right Shoulder", "Left Shoulder", "RightGrip")
+import bpy  # noqa: E402

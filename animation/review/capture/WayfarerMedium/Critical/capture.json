@@ -1,0 +1,26 @@
+{
+  "set": "WayfarerMedium",
+  "clip": "Critical",
+  "samples": 64,
+  "min_bbox_border": 0.13506340980529785,
+  "min_sole_z": [
+    -0.24236448109149933,
+    -0.16206157207489014
+  ],
+  "rig": "R6",
+  "sword_parent": "RightGrip",
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ]
+  }
+}

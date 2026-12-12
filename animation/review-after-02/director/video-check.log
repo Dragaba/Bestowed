@@ -1,0 +1,31 @@
+C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\check_videos.py:23: DeprecationWarning: 'MovieStrip.frame_duration' is expected to be removed in Blender 6.0
+  assert strip.frame_duration == entry['frames'], (entry, strip.frame_duration)
+C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\check_videos.py:25: DeprecationWarning: 'MovieStrip.frame_duration' is expected to be removed in Blender 6.0
+  scene.frame_set(max(1, min(entry['frames']//entry['repeats']//2, strip.frame_duration)))
+00:03.735  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-00.png'
+00:03.766  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-01.png'
+00:03.813  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-02.png'
+00:03.844  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-03.png'
+00:03.891  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-04.png'
+00:03.938  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-05.png'
+00:03.969  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-06.png'
+00:04.016  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-07.png'
+00:04.063  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-08.png'
+00:04.094  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-09.png'
+00:04.141  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-10.png'
+00:04.188  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-11.png'
+00:04.219  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-12.png'
+00:04.266  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-13.png'
+00:04.313  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-14.png'
+00:04.344  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-15.png'
+00:04.391  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-16.png'
+00:04.438  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-17.png'
+00:04.485  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-18.png'
+00:04.532  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-19.png'
+00:04.563  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-20.png'
+00:04.610  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-21.png'
+00:04.657  render           | Saved: 'C:\Users\emili\OneDrive\Documents\Bestowed\animation\review-after-02\director\videos\check-22.png'
+VERIFIED: 23 videos decoded, frame counts and 60 fps matched
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

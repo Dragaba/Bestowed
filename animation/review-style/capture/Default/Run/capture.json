@@ -1,0 +1,26 @@
+{
+  "set": "Default",
+  "clip": "Run",
+  "samples": 31,
+  "min_bbox_border": 0.26275622844696045,
+  "min_sole_z": [
+    -0.030504517257213593,
+    -0.030504517257213593
+  ],
+  "rig": "R6",
+  "sword_parent": null,
+  "constraints": {
+    "Right Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ],
+    "Left Hip": [
+      [
+        "COPY_ROTATION",
+        0.0
+      ]
+    ]
+  }
+}

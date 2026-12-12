@@ -1,0 +1,52 @@
+weapon	clip	auth_windup_end_s	auth_strike_end_s	auth_end_s	game_windup_end_s	game_strike_end_s	game_end_s	game_windup_s	game_active_s	game_recovery_s	hitbox_path	from_deg	to_deg
+Fists	Critical	0.35	0.47	0.82	0.35	0.47	0.82	0.35	0.12	0.35	Vertical	-30	70
+Fists	M1_1	0.128	0.213	0.315	0.1275	0.2125	0.3145	0.1275	0.085	0.102	Thrust		
+Fists	M1_2	0.128	0.213	0.315	0.1275	0.2125	0.3145	0.1275	0.085	0.102	Thrust		
+Fists	M1_3	0.128	0.213	0.315	0.1275	0.2125	0.3145	0.1275	0.085	0.102	Thrust		
+Fists	M1_4	0.128	0.213	0.511	0.1275	0.2125	0.51	0.1275	0.085	0.2975	Sweep	50	-40
+GildedRiftblade	Critical	0.9	1.05	1.65	0.9	1.05	1.65	0.9	0.15	0.6	Vertical	85	-35
+GildedRiftblade	M1_1	0.38	0.53	0.75	0.38	0.53	0.75	0.38	0.15	0.22	Sweep	-80	80
+GildedRiftblade	M1_2	0.38	0.53	0.75	0.38	0.53	0.75	0.38	0.15	0.22	Sweep	80	-80
+GildedRiftblade	M1_3	0.38	0.53	1.13	0.38	0.53	1.13	0.38	0.15	0.6	Vertical	85	-25
+Needle	Critical	0.3	0.4	0.7	0.3	0.4	0.7	0.3	0.1	0.3	Thrust		
+Needle	M1_1	0.135	0.225	0.333	0.135	0.225	0.333	0.135	0.09	0.108	Sweep	-60	60
+Needle	M1_2	0.135	0.225	0.333	0.135	0.225	0.333	0.135	0.09	0.108	Sweep	60	-60
+Needle	M1_3	0.135	0.225	0.333	0.135	0.225	0.333	0.135	0.09	0.108	Thrust		
+Needle	M1_4	0.135	0.225	0.54	0.135	0.225	0.54	0.135	0.09	0.315	Sweep	-70	70
+RecruitGreatsword	Critical	0.9	1.05	1.65	0.9	1.05	1.65	0.9	0.15	0.6	Vertical	85	-35
+RecruitGreatsword	M1_1	0.38	0.53	0.75	0.38	0.53	0.75	0.38	0.15	0.22	Sweep	-80	80
+RecruitGreatsword	M1_2	0.38	0.53	0.75	0.38	0.53	0.75	0.38	0.15	0.22	Sweep	80	-80
+RecruitGreatsword	M1_3	0.38	0.53	1.13	0.38	0.53	1.13	0.38	0.15	0.6	Vertical	85	-25
+RecruitMedium	Critical	0.5	0.65	1.05	0.5	0.65	1.05	0.5	0.15	0.4	Thrust		
+RecruitMedium	M1_1	0.22	0.34	0.49	0.22	0.34	0.49	0.22	0.12	0.15	Sweep	-70	70
+RecruitMedium	M1_2	0.22	0.34	0.49	0.22	0.34	0.49	0.22	0.12	0.15	Sweep	70	-70
+RecruitMedium	M1_3	0.22	0.34	0.49	0.22	0.34	0.49	0.22	0.12	0.15	Sweep	-70	70
+RecruitMedium	M1_4	0.22	0.34	0.79	0.22	0.34	0.79	0.22	0.12	0.45	Vertical	80	-20
+SilverScout	Critical	0.3	0.4	0.7	0.3	0.4	0.7	0.3	0.1	0.3	Thrust		
+SilverScout	M1_1	0.15	0.25	0.37	0.15	0.25	0.37	0.15	0.1	0.12	Sweep	-60	60
+SilverScout	M1_2	0.15	0.25	0.37	0.15	0.25	0.37	0.15	0.1	0.12	Sweep	60	-60
+SilverScout	M1_3	0.15	0.25	0.37	0.15	0.25	0.37	0.15	0.1	0.12	Thrust		
+SilverScout	M1_4	0.15	0.25	0.6	0.15	0.25	0.6	0.15	0.1	0.35	Sweep	-70	70
+Swiftsilver	Critical	0.3	0.4	0.7	0.3	0.4	0.7	0.3	0.1	0.3	Thrust		
+Swiftsilver	M1_1	0.158	0.263	0.389	0.1575	0.2625	0.3885	0.1575	0.105	0.126	Sweep	-60	60
+Swiftsilver	M1_2	0.158	0.263	0.389	0.1575	0.2625	0.3885	0.1575	0.105	0.126	Sweep	60	-60
+Swiftsilver	M1_3	0.158	0.263	0.389	0.1575	0.2625	0.3885	0.1575	0.105	0.126	Thrust		
+Swiftsilver	M1_4	0.158	0.263	0.631	0.1575	0.2625	0.63	0.1575	0.105	0.3675	Sweep	-70	70
+WatchmanGreatsword	Critical	0.945	1.1025	1.7325	0.9	1.05	1.65	0.9	0.15	0.6	Vertical	85	-35
+WatchmanGreatsword	M1_1	0.399	0.5565	0.7875	0.399	0.5565	0.7875	0.399	0.1575	0.231	Sweep	-80	80
+WatchmanGreatsword	M1_2	0.399	0.5565	0.7875	0.399	0.5565	0.7875	0.399	0.1575	0.231	Sweep	80	-80
+WatchmanGreatsword	M1_3	0.399	0.5565	1.1865	0.399	0.5565	1.1865	0.399	0.1575	0.63	Vertical	85	-25
+WatchmanMedium	Critical	0.5	0.65	1.05	0.5	0.65	1.05	0.5	0.15	0.4	Thrust		
+WatchmanMedium	M1_1	0.231	0.357	0.515	0.231	0.357	0.5145	0.231	0.126	0.1575	Sweep	-70	70
+WatchmanMedium	M1_2	0.231	0.357	0.515	0.231	0.357	0.5145	0.231	0.126	0.1575	Sweep	70	-70
+WatchmanMedium	M1_3	0.231	0.357	0.515	0.231	0.357	0.5145	0.231	0.126	0.1575	Sweep	-70	70
+WatchmanMedium	M1_4	0.231	0.357	0.83	0.231	0.357	0.8295	0.231	0.126	0.4725	Vertical	80	-20
+WayfarerGreatsword	Critical	0.9	1.05	1.65	0.9	1.05	1.65	0.9	0.15	0.6	Vertical	85	-35
+WayfarerGreatsword	M1_1	0.38	0.53	0.75	0.38	0.53	0.75	0.38	0.15	0.22	Sweep	-80	80
+WayfarerGreatsword	M1_2	0.38	0.53	0.75	0.38	0.53	0.75	0.38	0.15	0.22	Sweep	80	-80
+WayfarerGreatsword	M1_3	0.38	0.53	1.13	0.38	0.53	1.13	0.38	0.15	0.6	Vertical	85	-25
+WayfarerMedium	Critical	0.5	0.65	1.05	0.5	0.65	1.05	0.5	0.15	0.4	Thrust		
+WayfarerMedium	M1_1	0.22	0.34	0.49	0.22	0.34	0.49	0.22	0.12	0.15	Sweep	-70	70
+WayfarerMedium	M1_2	0.22	0.34	0.49	0.22	0.34	0.49	0.22	0.12	0.15	Sweep	70	-70
+WayfarerMedium	M1_3	0.22	0.34	0.49	0.22	0.34	0.49	0.22	0.12	0.15	Sweep	-70	70
+WayfarerMedium	M1_4	0.22	0.34	0.79	0.22	0.34	0.79	0.22	0.12	0.45	Vertical	80	-20

@@ -1,0 +1,163 @@
+[
+  {
+    "file": "GildedRiftblade-combo.mp4",
+    "frames": 390,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\GildedRiftblade\\combo",
+    "repeats": 2
+  },
+  {
+    "file": "GildedRiftblade-M1_1.mp4",
+    "frames": 135,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\GildedRiftblade\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "GildedRiftblade-M1_2.mp4",
+    "frames": 135,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\GildedRiftblade\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "GildedRiftblade-M1_3.mp4",
+    "frames": 204,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\GildedRiftblade\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "GildedRiftblade-Critical.mp4",
+    "frames": 297,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\GildedRiftblade\\critical",
+    "repeats": 3
+  },
+  {
+    "file": "RecruitMedium-combo.mp4",
+    "frames": 346,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\RecruitMedium\\combo",
+    "repeats": 2
+  },
+  {
+    "file": "RecruitMedium-M1_1.mp4",
+    "frames": 90,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\RecruitMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "RecruitMedium-M1_2.mp4",
+    "frames": 90,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\RecruitMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "RecruitMedium-M1_3.mp4",
+    "frames": 90,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\RecruitMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "RecruitMedium-M1_4.mp4",
+    "frames": 144,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\RecruitMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "RecruitMedium-Critical.mp4",
+    "frames": 189,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\RecruitMedium\\critical",
+    "repeats": 3
+  },
+  {
+    "file": "WatchmanMedium-combo.mp4",
+    "frames": 360,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WatchmanMedium\\combo",
+    "repeats": 2
+  },
+  {
+    "file": "WatchmanMedium-M1_1.mp4",
+    "frames": 93,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WatchmanMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WatchmanMedium-M1_2.mp4",
+    "frames": 93,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WatchmanMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WatchmanMedium-M1_3.mp4",
+    "frames": 93,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WatchmanMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WatchmanMedium-M1_4.mp4",
+    "frames": 150,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WatchmanMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WatchmanMedium-Critical.mp4",
+    "frames": 189,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WatchmanMedium\\critical",
+    "repeats": 3
+  },
+  {
+    "file": "WayfarerMedium-combo.mp4",
+    "frames": 346,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WayfarerMedium\\combo",
+    "repeats": 2
+  },
+  {
+    "file": "WayfarerMedium-M1_1.mp4",
+    "frames": 90,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WayfarerMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WayfarerMedium-M1_2.mp4",
+    "frames": 90,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WayfarerMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WayfarerMedium-M1_3.mp4",
+    "frames": 90,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WayfarerMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WayfarerMedium-M1_4.mp4",
+    "frames": 144,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WayfarerMedium\\combo",
+    "repeats": 3
+  },
+  {
+    "file": "WayfarerMedium-Critical.mp4",
+    "frames": 189,
+    "fps": 60,
+    "source": "C:\\Users\\emili\\OneDrive\\Documents\\Bestowed\\animation\\review-after-02\\sequence\\WayfarerMedium\\critical",
+    "repeats": 3
+  }
+]

@@ -602,3 +602,19 @@ def sheathe_waypoints(start, T=0.85, up=None, pull=None, swing=None):
 
 
 PREVIEW = {}
+
+
+# ---------------------------------------------------------------------- reference style (Motion Reference revised)
+# Walk legs and torso re-authored from the reference's movement shots (animation/refstyle.py). The class stance is kept.
+import refstyle  # noqa: E402
+
+_build_authored = build
+
+
+def build(kit):
+    _build_authored(kit)
+    refstyle.restyle_move(kit, ("Walk", "Run"))
+    # One set per weapon type: every Heavy weapon plays these attacks. They are authored in
+    # RecruitGreatsword.py (the plain reference greatsword); that file is not built as a set of its own.
+    import classsets
+    classsets.adopt(kit, classsets.set_module("RecruitGreatsword"))

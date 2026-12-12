@@ -58,6 +58,7 @@ function Fighter.new(model: Model, humanoid: Humanoid, player: Player?)
 	self.BlockHeld = false
 	self.SprintHeld = false -- the player is holding sprint (LeftShift / double-tap W)
 	self.Sprinting = false -- actually running: SprintHeld and Idle
+	self.Crouching = false -- toggled with C; sprinting stands the fighter up
 
 	self.DefaultJump = humanoid.JumpHeight
 
@@ -84,6 +85,7 @@ function Fighter:Sync()
 	m:SetAttribute("Combo", self.Combo) -- next M1 index (client uses it to pick the predicted pose)
 	m:SetAttribute("LastM1", self.LastM1)
 	m:SetAttribute("Sprinting", self.Sprinting) -- clients pick the Run clip from this
+	m:SetAttribute("Crouching", self.Crouching) -- clients pick Crouch / CrouchWalk from this
 end
 
 function Fighter:_applyMovement()
@@ -96,15 +98,32 @@ function Fighter:_applyMovement()
 	else
 		h.WalkSpeed = CombatConfig.Speeds[self.State] or CombatConfig.Speeds.Idle
 	end
-	local noJump = self.State ~= S.Idle and self.State ~= S.Rolling
+	if self.Crouching then
+		h.WalkSpeed = math.min(h.WalkSpeed, CombatConfig.Speeds.Crouch)
+	end
+	local noJump = self.Crouching or (self.State ~= S.Idle and self.State ~= S.Rolling)
 	h.JumpHeight = noJump and 0 or self.DefaultJump
 end
 
 -- Sprint key pressed / released (server-authoritative: the client only asks).
+-- Pressing sprint stands a crouching fighter up.
 function Fighter:SetSprint(held: boolean)
 	self.SprintHeld = held
+	if held then
+		self.Crouching = false
+	end
 	self:_applyMovement()
-	self.Model:SetAttribute("Sprinting", self.Sprinting)
+	self:Sync()
+end
+
+-- Crouch toggle (C). Crouching drops a held sprint until the sprint key is pressed again.
+function Fighter:SetCrouch(on: boolean)
+	self.Crouching = on
+	if on then
+		self.SprintHeld = false
+	end
+	self:_applyMovement()
+	self:Sync()
 end
 
 -- Changes state and cancels whatever was running. Returns the new token.

@@ -1,3 +1,5 @@
+# Source of the Medium class attacks, not a set of its own: build Medium (make_set.py -- Medium), which adopts
+# these clips. Building this file directly would add a per-weapon folder that overrides the class set.
 """RecruitMedium: the reference weapon set (one-handed medium sword).
 
 Copy this file's structure for other sets. Server timing for this weapon (attack_timings.json):
@@ -16,6 +18,8 @@ Style rules used here (see AUTHORING.md):
     lock). Only the finisher and the critical key the hips for a lunge.
 """
 
+import refstyle
+
 SET = "RecruitMedium"
 WEAPON = "04_Recruit_Medium"
 TWO_HANDED = False
@@ -23,6 +27,7 @@ TWO_HANDED = False
 # Hitbox timing for this weapon (seconds).
 W, A, R, R_FINAL = 0.22, 0.12, 0.15, 0.45
 CW, CA, CR = 0.50, 0.15, 0.40
+PASS1 = 0.280   # M1_1 / M1_2 passing key: the cut crosses the front mid-active
 
 # Stance while the sword is out. Blade pitch = Right Shoulder Z - RightGrip Z (here ~46 deg up).
 HOLD = {
@@ -61,10 +66,13 @@ def build(kit):
     c.key(0.10, pose(root=(0, 0, -20), neck=(0, 0, 14), rs=(-12, -45, 70), grip=(0, 0, 40), ls=(-4, 0, -30)),
           ease="Quad.Out")
     # coiled: torso turned right, sword drawn back past the right shoulder
-    c.key(W, pose(root=(-3, 0, -36), neck=(0, 0, 26), rs=(-8, -78, 88), grip=(0, 0, 62), ls=(18, 0, -42)),
+    c.key(W, pose(root=(-3, 0, -36), neck=(0, 0, 26), rs=(-8, -66, 88), grip=(0, 0, 62), ls=(18, 0, -42)),
           ease="Quad.In")
+    # passing pose (~0.28 s): hand in front of the sternum, point forward; wrist trails and finishes the sweep
+    c.key(PASS1, pose(root=(2, 0, -4), neck=(0, 0, 4), rs=(-4, -8, 86), grip=(0, 0, 58), ls=(2, 0, -10)),
+          ease="Quad.Out")
     # the cut: torso unwinds, the blade sweeps flat across the front
-    c.key(W + A, pose(root=(6, 0, 34), neck=(0, 0, -22), rs=(0, 62, 84), grip=(0, 0, 72), ls=(-14, 0, 24)),
+    c.key(W + A, pose(root=(6, 0, 34), neck=(0, 0, -22), rs=(0, 52, 84), grip=(0, 0, 72), ls=(-14, 0, 24)),
           ease="Quart.Out")
     c.key(W + A + 0.07, pose(root=(7, 0, 40), neck=(0, 0, -26), rs=(4, 74, 70), grip=(0, 0, 55), ls=(-14, 0, 22)),
           ease="Quad.InOut")
@@ -77,11 +85,15 @@ def build(kit):
     c.key(0.10, pose(root=(0, 0, 30), neck=(0, 0, -22), rs=(-2, 60, 80), grip=(30, 0, 55), ls=(-10, 0, 10)),
           ease="Quad.Out")
     # coiled: sword cocked across the chest to the left, blade pointing back-left
-    c.key(W, pose(root=(-4, 0, 40), neck=(0, 0, -28), rs=(4, 80, 92), grip=(55, 0, 60), ls=(-20, 0, 18)),
+    c.key(W, pose(root=(-4, 0, 40), neck=(0, 0, -28), rs=(4, 66, 92), grip=(55, 0, 60), ls=(-20, 0, 18)),
           ease="Quad.In")
-    c.key(W + A, pose(root=(6, 0, -32), neck=(0, 0, 22), rs=(-12, -60, 86), grip=(10, 0, 72), ls=(14, 0, -30)),
+    # passing pose (~0.28 s): backhand crosses the front, point forward
+    c.key(PASS1, pose(root=(2, 0, 4), neck=(0, 0, -4), rs=(-4, 8, 86), grip=(30, 0, 62), ls=(-4, 0, 8)),
+          ease="Quad.Out")
+    c.key(W + A, pose(root=(6, 0, -32), neck=(0, 0, 22), rs=(-12, -50, 86), grip=(10, 0, 72), ls=(14, 0, -30)),
           ease="Quart.Out")
-    c.key(W + A + 0.07, pose(root=(6, 0, -38), neck=(0, 0, 26), rs=(-20, -78, 80), grip=(0, 0, 50), ls=(14, 0, -30)),
+    # the late wrist lift now starts here: shoulder already lifting, wrist rotation trails
+    c.key(W + A + 0.07, pose(root=(6, 0, -38), neck=(0, 0, 26), rs=(-26, -52, 94), grip=(0, 0, 40), ls=(14, 0, -30)),
           ease="Quad.InOut")
     c.key(W + A + R, HIGH_RIGHT, ease="Linear")
     c.marker("WindupEnd", W).marker("StrikeEnd", W + A)
@@ -95,9 +107,9 @@ def build(kit):
     c.key(W, pose(root=(-10, 0, -34), neck=(-6, 0, 26), rs=(-42, 0, 128), grip=(-50, 0, 0), ls=(16, 0, -48)),
           ease="Quad.In")
     # diagonal cut down across to the left hip
-    c.key(W + A, pose(root=(14, 0, 32), neck=(6, 0, -24), rs=(8, 58, 52), grip=(0, 0, 62), ls=(-16, 0, 30)),
+    c.key(W + A, pose(root=(1, 0, 32), neck=(6, 0, -24), rs=(8, 58, 50), grip=(0, 0, 62), ls=(-16, 0, 30)),
           ease="Quart.Out")
-    c.key(W + A + 0.07, pose(root=(16, 0, 36), neck=(8, 0, -26), rs=(12, 66, 36), grip=(0, 0, 48), ls=(-16, 0, 30)),
+    c.key(W + A + 0.07, pose(root=(3, 0, 36), neck=(8, 0, -26), rs=(12, 66, 36), grip=(0, 0, 48), ls=(-16, 0, 30)),
           ease="Quad.InOut")
     c.key(W + A + R, pose(root=(8, 0, 20), neck=(2, 0, -14), rs=(6, 40, 44), grip=(0, 0, 30), ls=(-12, 0, 10)),
           ease="Linear")
@@ -119,12 +131,23 @@ def build(kit):
     c.key(W, kit.merge(pose(root={"rot": (-14, 0, -8), "pos": (0, 0, 0.08)}, neck=(-12, 0, 6),
                             rs=(8, 0, 172), grip=(0, 0, -12), ls=(22, 0, -150)), coil), ease="Quad.In")
     # chop: step in, fold forward, blade comes down in front
-    c.key(W + A, kit.merge(pose(root={"rot": (24, 0, 4), "pos": (0, -0.25, -0.2)}, neck=(-14, 0, 0),
+    c.key(W + A, kit.merge(pose(root={"rot": (24, 0, 4), "pos": (0, -0.25, -0.1)}, neck=(-14, 0, 0),
                                 rs=(4, 0, 66), grip=(0, 0, 60), ls=(10, 0, -30)), lunge), ease="Quart.Out")
-    c.key(W + A + 0.1, kit.merge(pose(root={"rot": (28, 0, 4), "pos": (0, -0.28, -0.22)}, neck=(-16, 0, 0),
-                                      rs=(2, 0, 58), grip=(0, 0, 58), ls=(8, 0, -24)), lunge), ease="Linear")
-    c.key(W + A + 0.25, kit.merge(pose(root={"rot": (26, 0, 4), "pos": (0, -0.26, -0.2)}, neck=(-14, 0, 0),
-                                       rs=(2, 0, 58), grip=(0, 0, 52), ls=(8, 0, -24)), lunge), ease="Cubic.InOut")
+    # short impact accent, then the chest starts back over the support leg (~0.47 s) while the point stays low
+    c.key(W + A + 0.1, kit.merge(pose(root={"rot": (27, 0, 4), "pos": (0, -0.27, -0.1)}, neck=(-16, 0, 0),
+                                      rs=(2, 0, 58), grip=(0, 0, 58), ls=(8, 0, -24)), lunge), ease="Cubic.InOut")
+    # recovery (~0.51 s, neck first rises near f29): torso and head start back over the support leg while a partial
+    # shoulder/grip pose cancels the chest lift, so the point stays low (off hand keeps its accent pose)
+    c.key(0.51, {"RootJoint": {"rot": (19, 0, 4), "pos": (0, -0.19, -0.045)}, "Neck": (-10.5, 0, 0),
+                 "Right Shoulder": (2, 0, 50), "RightGrip": (0, 0, 58), "Right Hip": (0, 0, 47), "Left Hip": (0, 0, -5)},
+          ease="Cubic.InOut")
+    # partial release (~0.535 s): arm angle backs off the counter, so the point climbs 2-3 frames after the neck
+    c.key(0.535, {"Right Shoulder": (2, 0, 48), "RightGrip": (0, 0, 56)}, ease="Cubic.InOut")
+    # 0.59 s: chest clearly higher and rolled back, sword arm and point still low (wrist trails the rise);
+    # hips follow the lean so the legs keep their world angle
+    c.key(W + A + 0.25, kit.merge(pose(root={"rot": (10, 0, 4), "pos": (0, -0.1, 0.03)}, neck=(-4, 0, 0),
+                                       rs=(2, 0, 32), grip=(0, 0, 36), ls=(8, 0, -24)),
+                                  {"Right Hip": (0, 0, 40), "Left Hip": (0, 0, -12)}), ease="Cubic.InOut")
     c.key(W + A + R_FINAL, kit.merge({k: v for k, v in HOLD.items()},
                                      {"RootJoint": {"rot": HOLD["RootJoint"], "pos": (0, 0, 0)}}, stance), ease="Linear")
     c.marker("WindupEnd", W).marker("StrikeEnd", W + A)
@@ -133,20 +156,37 @@ def build(kit):
     c = kit.clip("Critical", duration=CW + CA + CR)
     stance = {"Right Hip": (0, 0, 0), "Left Hip": (0, 0, 0)}
     c.key(0.00, kit.merge(HOLD, {"RootJoint": {"rot": HOLD["RootJoint"], "pos": (0, 0, 0)}}, stance), ease="Sine.Out")
-    # chamber: sword drawn back low at the hip, blade level and aimed, off hand points at the target
-    c.key(0.22, kit.merge(pose(root={"rot": (-2, 0, -32), "pos": (0, 0.1, -0.05)}, neck=(0, 0, 28),
-                               rs=(-14, -10, -18), grip=(0, 0, -6), ls=(-6, -10, -78)),
+    # chamber: sword drawn back low at the hip, blade level and aimed down the thrust lane (counter-yaw in the
+    # shoulder cancels the torso coil), off hand points at the target
+    c.key(0.22, kit.merge(pose(root={"rot": (-2, 0, -32), "pos": (0, 0.1, 0.04)}, neck=(0, 0, 28),
+                               rs=(-14, 40, -18), grip=(0, 0, -6), ls=(-6, -10, -78)),
                           {"Right Hip": (0, 0, -8), "Left Hip": (0, 0, -14)}), ease="Sine.InOut")
-    c.key(CW, kit.merge(pose(root={"rot": (-4, 0, -40), "pos": (0, 0.16, -0.08)}, neck=(-2, 0, 34),
-                             rs=(-18, -14, -26), grip=(0, 0, -10), ls=(-6, -14, -86)),
-                        {"Right Hip": (0, 0, -10), "Left Hip": (0, 0, -18)}), ease="Quint.In")
-    # thrust: lunge forward, arm and blade in one straight line
-    c.key(CW + CA, kit.merge(pose(root={"rot": (16, 0, 22), "pos": (0, -0.45, -0.22)}, neck=(-12, 0, -18),
-                                  rs=(0, 30, 92), grip=(0, 0, 90), ls=(-10, 0, 40)),
+    c.key(CW, kit.merge(pose(root={"rot": (-4, 0, -40), "pos": (0, 0.16, 0.06)}, neck=(-2, 0, 34),
+                             rs=(-18, 52, -26), grip=(0, 0, -10), ls=(-6, -14, -86)),
+                        {"Right Hip": (0, 0, -10), "Left Hip": (0, 0, -18)}), ease="Quad.In")
+    # passing pose (f34): torso already unwinding, hand travelling forward. Placed ~60% of the old passing
+    # pose's distance from W, and eased Linear into contact, so the drive keeps its speed through f34-35
+    # (a ".In" ease here restarted the hand from rest and read as two pushes).
+    c.key(0.567, kit.merge(pose(root={"rot": (0, 0, -29), "pos": (0, 0.1, 0.04)}, neck=(-3, 0, 23),
+                                rs=(-14, 41, 10), grip=(0, 0, 16), ls=(-6, -12, -70)),
+                           {"Right Hip": (0, 0, 0), "Left Hip": (0, 0, -13)}), ease="Linear")
+    # drive (f37): the turn channels (root/neck Z, shoulder Y) sit on their straight line (60%) so the point
+    # stays in the lane; the extension channels are only ~40% of the way to contact, so f37-39 are the fastest
+    # frames and the accent lands on contact
+    c.key(0.617, kit.merge(pose(root={"rot": (6, 0, 2), "pos": (0.08, -0.12, 0.02)}, neck=(-7, 0, -2),
+                                rs=(-8, 7, 43), grip=(0, 0, 46), ls=(-8, -5, -26)),
+                           {"Right Hip": (0, 0, 18), "Left Hip": (0, 0, -2)}), ease="Linear")
+    # thrust: lunge forward, arm and blade in one straight line along the lane
+    c.key(CW + CA, kit.merge(pose(root={"rot": (16, 0, 22), "pos": (0.2, -0.45, 0.0)}, neck=(-12, 0, -18),
+                                  rs=(0, -16, 92), grip=(0, 0, 90), ls=(-10, 0, 40)),
                              {"Right Hip": (0, 0, 46), "Left Hip": (0, 0, 14)}), ease="Quad.Out")
-    c.key(CW + CA + 0.15, kit.merge(pose(root={"rot": (18, 0, 24), "pos": (0, -0.5, -0.24)}, neck=(-13, 0, -20),
-                                         rs=(0, 30, 94), grip=(0, 0, 90), ls=(-10, 0, 42)),
-                                    {"Right Hip": (0, 0, 46), "Left Hip": (0, 0, 14)}), ease="Cubic.InOut")
+    # partial hand-back (f45): the hand draws toward the chest while RootJoint still leans into the lunge (no repeat of f39)
+    c.key(CW + CA + 0.10, {"Right Shoulder": (0, -10, 66), "RightGrip": (0, 0, 58), "Left Shoulder": (-10, 0, 42)},
+          ease="Cubic.InOut")
+    c.key(CW + CA + 0.15, {"RootJoint": {"rot": (18, 0, 24), "pos": (0.2, -0.5, 0.0)}, "Neck": (-13, 0, -20),
+                           "Right Hip": (0, 0, 46), "Left Hip": (0, 0, 14)}, ease="Cubic.InOut")
+    # recovery: keep the hips up while the legs come back under the body (stops the front foot sinking)
+    c.key(0.90, {"RootJoint": {"rot": (10, 0, 17), "pos": (0.1, -0.25, 0.07)}}, ease="Cubic.InOut")
     c.key(CW + CA + CR, kit.merge(HOLD, {"RootJoint": {"rot": HOLD["RootJoint"], "pos": (0, 0, 0)}}, stance),
           ease="Linear")
     c.marker("WindupEnd", CW).marker("StrikeEnd", CW + CA)
@@ -203,6 +243,15 @@ def build(kit):
     for t in (0.125, 0.375):
         c.key(t, {"RootJoint": {"rot": (lean, 0, 0), "pos": (0, 0, 0.12)}, "Neck": (-lean + 4, 0, 0)},
               ease="Sine.InOut")
+
+    # ------------------------------------------------------------------ reference style (Motion Reference revised)
+    # Hold and the M1 chain come from the revised motion reference (animation/refstyle.py, "Sword" table),
+    # retimed onto this weapon's server phases.
+    refstyle.restyle(kit, "Sword", [(W, A, R)] * 3 + [(W, A, R_FINAL)], STYLE)
+    refstyle.restyle_move(kit, ("Walk", "Run"))
+
+
+STYLE = {}   # the reference sword as authored
 
 
 # Preview times per clip (default: start, mid-windup, WindupEnd, mid-strike, StrikeEnd, mid-recovery, end).
